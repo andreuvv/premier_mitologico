@@ -1,51 +1,56 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import type { APIMatchDetail } from '../../services/fixtureAPI';
 import { tournamentAdminAPI } from '../../services/tournamentAdminService';
 
-/** Inline "report result" form for the admin. Only one match is edited at a time. */
+const SAVE_ERRORS: Record<string, string> = {
+  'not authorized': 'No tienes permiso para reportar resultados.',
+  'scores must be between 0 and 2': 'Cada resultado va de 0 a 2.',
+  'match is not in the active tournament': 'Esta partida ya no es del torneo activo.',
+};
+
+/**
+ * "Report result" dialog state for the admin and score reporters. One match at a
+ * time; the page renders a single dialog, also when the round timer is open.
+ */
 export function useMatchReport(onSaved: () => Promise<void>) {
-  const [matchId, setMatchId] = useState<number | null>(null);
-  const [score1, setScore1] = useState('');
-  const [score2, setScore2] = useState('');
+  const [match, setMatch] = useState<APIMatchDetail | null>(null);
+  const [score1, setScore1] = useState<number | null>(null);
+  const [score2, setScore2] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const open = (match: APIMatchDetail) => {
-    setMatchId(match.id);
-    setScore1(match.score1 === null ? '' : String(match.score1));
-    setScore2(match.score2 === null ? '' : String(match.score2));
+  const open = (next: APIMatchDetail) => {
+    setMatch(next);
+    setScore1(next.completed ? next.score1 : null);
+    setScore2(next.completed ? next.score2 : null);
     setError('');
   };
 
-  const save = async (event: FormEvent) => {
-    event.preventDefault();
-    if (matchId === null) return;
-    const value1 = Number(score1);
-    const value2 = Number(score2);
-    if (score1.trim() === '' || score2.trim() === '' || Number.isNaN(value1) || Number.isNaN(value2)) {
-      setError('Ingresa los dos resultados.');
+  const close = () => {
+    if (!saving) setMatch(null);
+  };
+
+  const save = async () => {
+    if (!match) return;
+    if (score1 === null || score2 === null) {
+      setError('Elige el resultado de los dos jugadores.');
       return;
     }
+    setSaving(true);
+    setError('');
     try {
-      await tournamentAdminAPI.updateScore(matchId, value1, value2);
+      await tournamentAdminAPI.updateScore(match.id, score1, score2);
       await onSaved();
-      setMatchId(null);
-      setError('');
+      setMatch(null);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'No se pudo guardar el resultado.');
+      const message = saveError instanceof Error ? saveError.message : '';
+      setError(SAVE_ERRORS[message] ?? (message || 'No se pudo guardar el resultado.'));
+    } finally {
+      setSaving(false);
     }
   };
 
-  return {
-    matchId,
-    score1,
-    score2,
-    error,
-    setScore1,
-    setScore2,
-    open,
-    save,
-    cancel: () => setMatchId(null),
-  };
+  return { match, matchId: match?.id ?? null, score1, score2, setScore1, setScore2, saving, error, open, close, save };
 }
 
 export type MatchReport = ReturnType<typeof useMatchReport>;

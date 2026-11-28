@@ -13,7 +13,7 @@ interface FixtureTabProps {
   selectedRound: number;
   onSelectRound: (round: number) => void;
   avatars: Map<number, string>;
-  isAdmin: boolean;
+  canReport: boolean;
   report: MatchReport;
 }
 
@@ -24,7 +24,7 @@ export default function FixtureTab({
   selectedRound,
   onSelectRound,
   avatars,
-  isAdmin,
+  canReport,
   report,
 }: FixtureTabProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -103,7 +103,7 @@ export default function FixtureTab({
                     <td className={styles.score}>{match.score1 ?? '-'}</td>
                     <td className={styles.vs}>
                       <div>vs</div>
-                      <MatchReportControl match={match} isAdmin={isAdmin} report={report} />
+                      <MatchReportControl match={match} canReport={canReport} report={report} />
                     </td>
                     <td className={styles.score}>{match.score2 ?? '-'}</td>
                     <td>

@@ -93,6 +93,19 @@ const rawTournamentAdminAPI = {
     raise(error, 'No se pudo guardar la ronda');
   },
 
+  /** Lets an account report match results (see score_reporters). */
+  addScoreReporter: async (profileId: string) => {
+    const { error } = await supabase.from('score_reporters').insert({ profile_id: profileId });
+    if (error?.code === '23505') return;
+    raise(error, 'No se pudo dar el permiso');
+  },
+
+  /** Takes away an account's permission to report match results. */
+  removeScoreReporter: async (profileId: string) => {
+    const { error } = await supabase.from('score_reporters').delete().eq('profile_id', profileId);
+    raise(error, 'No se pudo quitar el permiso');
+  },
+
   /** Saves a place to offer in the tournament form. */
   createVenue: async (name: string, address: string) => {
     const { error } = await supabase.from('tournament_venues').insert({ name: name.trim(), address: address.trim() });

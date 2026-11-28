@@ -4,6 +4,7 @@ import { tournamentAdminAPI } from '../../services/tournamentAdminService';
 import { MONTHS, monthYearOf, type TournamentFormat, type TournamentType } from './adminUtils';
 import { SaveBar, Segmented } from './ui';
 import VenuesDialog from './VenuesDialog';
+import ReportersCard from './ReportersCard';
 import type { TournamentAdminState } from './useTournamentAdmin';
 import styles from '../TournamentAdminPage.module.css';
 
@@ -249,6 +250,8 @@ export default function TournamentTab({ admin, reloadPublicCard }: TournamentTab
         </div>
         {hasFixture && <p className={styles.hint}>No se puede quitar a un jugador que ya tiene partidas.</p>}
       </div>
+
+      {!isNew && <ReportersCard admin={admin} />}
 
       {managingVenues && <VenuesDialog admin={admin} onClose={() => setManagingVenues(false)} />}
 

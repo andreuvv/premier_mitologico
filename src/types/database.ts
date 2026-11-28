@@ -601,6 +601,21 @@ export type Database = {
         }
         Relationships: []
       }
+      score_reporters: {
+        Row: {
+          created_at: string
+          profile_id: string
+        }
+        Insert: {
+          created_at?: string
+          profile_id: string
+        }
+        Update: {
+          created_at?: string
+          profile_id?: string
+        }
+        Relationships: []
+      }
       tournament_venues: {
         Row: {
           address: string
@@ -913,6 +928,7 @@ export type Database = {
         }
         Returns: number
       }
+      can_report_scores: { Args: never; Returns: boolean }
       delete_active_round: { Args: { p_round_number: number }; Returns: undefined }
       is_email_allowed: { Args: { p_email: string }; Returns: boolean }
       is_tournament_admin: { Args: never; Returns: boolean }

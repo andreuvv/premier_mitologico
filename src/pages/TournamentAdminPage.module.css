@@ -1332,3 +1332,15 @@
   background: var(--panel);
   border-color: var(--line);
 }
+
+/* Score reporters */
+.accountName {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player:disabled,
+.playerOn:disabled { cursor: default; opacity: 0.85; }

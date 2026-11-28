@@ -1,3 +1,4 @@
+import { FaPen } from 'react-icons/fa';
 import type { APIFixtureResponse, APIMatchDetail } from '../../services/fixtureAPI';
 import styles from '../PremierTournamentPage.module.css';
 import type { MatchReport } from './useMatchReport';
@@ -33,28 +34,22 @@ export function Duelist({ playerId, name, roundNumber, side, fixture, avatars }:
 
 interface MatchReportControlProps {
   match: APIMatchDetail;
-  isAdmin: boolean;
+  canReport: boolean;
   report: MatchReport;
 }
 
-/** Admin-only "Reportar" button, or the inline score form for the match being edited. */
-export function MatchReportControl({ match, isAdmin, report }: MatchReportControlProps) {
-  if (!isAdmin || match.player2_id === null) return null;
-  if (report.matchId !== match.id) {
-    return (
-      <button type="button" className={styles.reportButton} onClick={() => report.open(match)}>
-        Reportar
-      </button>
-    );
-  }
+/** "Reportar" (or "Corregir" once played) for the admin and score reporters; opens the report dialog. */
+export function MatchReportControl({ match, canReport, report }: MatchReportControlProps) {
+  if (!canReport || match.player2_id === null) return null;
   return (
-    <form className={styles.reportForm} onSubmit={report.save}>
-      <input inputMode="numeric" aria-label={`Resultado de ${match.player1_name}`} value={report.score1} onChange={(event) => report.setScore1(event.target.value)} />
-      <span>vs</span>
-      <input inputMode="numeric" aria-label={`Resultado de ${match.player2_name}`} value={report.score2} onChange={(event) => report.setScore2(event.target.value)} />
-      <button type="submit" className={styles.reportButton}>Guardar</button>
-      <button type="button" className={styles.reportCancel} onClick={report.cancel}>Cancelar</button>
-      {report.error && <span className={styles.reportError}>{report.error}</span>}
-    </form>
+    <button
+      type="button"
+      className={styles.reportButton}
+      onClick={() => report.open(match)}
+      aria-label={`${match.completed ? 'Corregir' : 'Reportar'} resultado de ${match.player1_name} contra ${match.player2_name}`}
+    >
+      <FaPen className={styles.reportIcon} aria-hidden />
+      <span className={styles.reportLabel}>{match.completed ? 'Corregir' : 'Reportar'}</span>
+    </button>
   );
 }

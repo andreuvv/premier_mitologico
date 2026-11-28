@@ -11,13 +11,13 @@ interface RoundTimerModalProps {
   fixtureData: APIFixtureResponse;
   timer: RoundTimer;
   avatars: Map<number, string>;
-  isAdmin: boolean;
+  canReport: boolean;
   report: MatchReport;
   onClose: () => void;
 }
 
 /** Round clock next to a carousel with the pairings of each round. */
-export default function RoundTimerModal({ fixtureData, timer, avatars, isAdmin, report, onClose }: RoundTimerModalProps) {
+export default function RoundTimerModal({ fixtureData, timer, avatars, canReport, report, onClose }: RoundTimerModalProps) {
   const [carouselRoundIndex, setCarouselRoundIndex] = useState(0);
   const roundCount = fixtureData.rounds.length;
   const round = fixtureData.rounds[carouselRoundIndex];
@@ -83,7 +83,7 @@ export default function RoundTimerModal({ fixtureData, timer, avatars, isAdmin, 
                               ? <span className={styles.duelistName}>{match.player2_name}</span>
                               : <Duelist playerId={match.player2_id} name={match.player2_name} roundNumber={round.number} side="right" fixture={fixtureData} avatars={avatars} />}
                           </div>
-                          <MatchReportControl match={match} isAdmin={isAdmin} report={report} />
+                          <MatchReportControl match={match} canReport={canReport} report={report} />
                         </div>
                       ))}
                     </div>

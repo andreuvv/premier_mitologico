@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FaClock, FaHandRock, FaListOl, FaThLarge } from 'react-icons/fa';
 import { useActiveTournamentCard } from '../hooks/useActiveTournamentCard';
-import { useIsAdmin } from '../hooks/useIsAdmin';
+import { useCanReportScores } from '../hooks/useCanReportScores';
 import styles from './PremierTournamentPage.module.css';
 import FixtureTab from './premier/FixtureTab';
 import ResultsMatrixTab from './premier/ResultsMatrixTab';
 import RoundTimerModal from './premier/RoundTimerModal';
 import StandingsTab from './premier/StandingsTab';
 import { useMatchReport } from './premier/useMatchReport';
+import ReportScoreDialog from './premier/ReportScoreDialog';
 import { usePlayerAvatars } from './premier/usePlayerAvatars';
 import { usePremierLiveData } from './premier/usePremierLiveData';
 import { useRoundTimer } from './premier/useRoundTimer';
@@ -19,7 +20,7 @@ const PremierTournamentPage = () => {
   const navigate = useNavigate();
   const { loading: activeLoading, tournament: activeTournament } = useActiveTournamentCard();
   const { tab: tabParam } = useParams<{ tab?: string }>();
-  const { isAdmin } = useIsAdmin();
+  const canReport = useCanReportScores();
 
   const { pathname } = useLocation();
   // The tab comes from the URL, so Back/Forward move between tabs.
@@ -112,7 +113,7 @@ const PremierTournamentPage = () => {
             selectedRound={selectedRound}
             onSelectRound={setSelectedRound}
             avatars={avatars}
-            isAdmin={isAdmin}
+            canReport={canReport}
             report={report}
           />
         </div>
@@ -149,11 +150,13 @@ const PremierTournamentPage = () => {
           fixtureData={live.fixtureData}
           timer={timer}
           avatars={avatars}
-          isAdmin={isAdmin}
+          canReport={canReport}
           report={report}
           onClose={() => setIsTimerOpen(false)}
         />
       )}
+
+      <ReportScoreDialog report={report} />
     </div>
   );
 };

@@ -373,28 +373,125 @@
   color: var(--beige);
 }
 
-.reportForm {
+/* Report result dialog (one per page, above the round timer modal) */
+.reportBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  gap: 0.35rem;
-  margin-top: 0.35rem;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.65);
 }
 
-.reportForm input {
-  width: 46px;
+.reportDialog {
+  width: min(420px, 100%);
+  padding: 1.2rem;
+  border-radius: 16px;
+  background: var(--dark-brown);
+  color: var(--beige);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.reportTitle {
+  margin: 0;
+  font-family: 'Cyrodiil', serif;
+  font-size: 1.3rem;
+}
+
+.reportSubtitle {
+  margin: 0.2rem 0 1rem;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.reportRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
+
+.reportName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.reportPicks {
+  display: flex;
+  flex: none;
+  gap: 0.4rem;
+}
+
+.reportPick,
+.reportPickOn {
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgba(234, 221, 207, 0.15);
+  border-radius: 12px;
   background: var(--near-black);
   color: var(--beige);
-  border: none;
-  border-radius: 6px;
-  padding: 0.3rem;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reportPickOn {
+  border-color: var(--ocher);
+  background: var(--ocher);
+  color: var(--near-black);
+}
+
+.reportSummary {
+  margin: 0.75rem 0 0;
   text-align: center;
+  font-weight: 700;
+  color: var(--ocher);
+}
+
+.reportSummaryMuted {
+  font-weight: 500;
+  color: var(--beige);
+  opacity: 0.65;
+}
+
+.reportActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+}
+
+.reportActions .reportButton,
+.reportActions .reportCancel {
+  margin: 0;
+  min-height: 44px;
+  padding: 0.6rem 1.2rem;
+  border-radius: 10px;
+  font-size: 0.95rem;
+}
+
+.reportActions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (min-width: 700px) {
+  .reportBackdrop { align-items: center; }
 }
 
 .reportError {
+  margin: 0.6rem 0 0;
+  text-align: center;
   color: #ffb4a8;
-  font-size: 0.75rem;
+  font-size: 0.85rem;
 }
 
 .matchBlock {
@@ -1793,5 +1890,38 @@
 
   .timerIcon {
     font-size: 1rem;
+  }
+}
+
+/* Report button in the pairings table: icon + text; icon only on phones so the
+   table keeps fitting the screen (a wider page also misplaces fixed dialogs). */
+.vs .reportButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.reportIcon { font-size: 0.7rem; }
+
+.matchesContainer { max-width: 100%; overflow-x: auto; }
+
+@media (max-width: 600px) {
+  .vs .reportButton {
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 8px;
+  }
+
+  .vs .reportIcon { font-size: 0.8rem; }
+
+  .vs .reportLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
