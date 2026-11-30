@@ -122,7 +122,9 @@ export default function ScoresTab({ admin, onGo }: ScoresTabProps) {
           const known = score.score1 !== null && (isBye || score.score2 !== null);
           const winner1 = known && !isBye && (score.score1 ?? 0) > (score.score2 ?? 0);
           const winner2 = known && !isBye && (score.score2 ?? 0) > (score.score1 ?? 0);
-          const status = changed
+          const status = isBye
+            ? <span className={styles.tagOk}>Automático</span>
+            : changed
             ? (draftReady(match.id) ? <span className={styles.tagChanged}>Sin guardar</span> : <span className={styles.tagMissing}>Falta un puntaje</span>)
             : match.completed ? <span className={styles.tagOk}>Guardado</span> : <span className={styles.tagPending}>Pendiente</span>;
           return (
@@ -131,11 +133,16 @@ export default function ScoresTab({ admin, onGo }: ScoresTabProps) {
                 <span className={styles.tableNo}>{index + 1}</span>
                 {status}
               </div>
-              <ScoreRow name={match.player1_name} value={score.score1} winner={winner1} onPick={(value) => setScore(match.id, 'score1', value)} />
               {isBye ? (
-                <p className={styles.muted}>Descansa (BYE)</p>
+                <>
+                  <p className={styles.accountName}><strong>{match.player1_name}</strong></p>
+                  <p className={styles.muted}>BYE: gana 2-0 automáticamente (no hay que cargar nada).</p>
+                </>
               ) : (
-                <ScoreRow name={match.player2_name} value={score.score2} winner={winner2} onPick={(value) => setScore(match.id, 'score2', value)} />
+                <>
+                  <ScoreRow name={match.player1_name} value={score.score1} winner={winner1} onPick={(value) => setScore(match.id, 'score1', value)} />
+                  <ScoreRow name={match.player2_name} value={score.score2} winner={winner2} onPick={(value) => setScore(match.id, 'score2', value)} />
+                </>
               )}
             </li>
           );

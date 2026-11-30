@@ -94,6 +94,7 @@ export function usePremierLiveData() {
     fixtureLoading,
     fixtureError,
     standings: view.standings,
+    stats: view.stats,
     playoffWinners: view.playoffWinners,
     hasExtraRound: view.hasExtraRound,
     standingsLoading,

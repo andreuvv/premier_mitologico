@@ -362,6 +362,10 @@ export type Database = {
           id: number
           losses: number
           matches_played: number
+          mwp: number | null
+          ogw: number | null
+          omw: number | null
+          pgw: number | null
           player_id: number
           points: number
           ties: number
@@ -376,6 +380,10 @@ export type Database = {
           id?: number
           losses?: number
           matches_played?: number
+          mwp?: number | null
+          ogw?: number | null
+          omw?: number | null
+          pgw?: number | null
           player_id: number
           points?: number
           ties?: number
@@ -390,6 +398,10 @@ export type Database = {
           id?: number
           losses?: number
           matches_played?: number
+          mwp?: number | null
+          ogw?: number | null
+          omw?: number | null
+          pgw?: number | null
           player_id?: number
           points?: number
           ties?: number
@@ -687,7 +699,9 @@ export type Database = {
           archived_at: string | null
           created_at: string
           end_date: string | null
+          first_block_rounds: number | null
           format: string
+          has_final: boolean
           id: number
           is_active: boolean
           location_address: string | null
@@ -695,9 +709,11 @@ export type Database = {
           month: string
           name: string
           pairing_mode: string
+          round_count: number | null
           start_date: string | null
           subformat1_id: number | null
           subformat2_id: number | null
+          subformat_order: string
           tournament_type: string
           year: number
         }
@@ -705,7 +721,9 @@ export type Database = {
           archived_at?: string | null
           created_at?: string
           end_date?: string | null
+          first_block_rounds?: number | null
           format: string
+          has_final?: boolean
           id?: number
           is_active?: boolean
           location_address?: string | null
@@ -713,9 +731,11 @@ export type Database = {
           month: string
           name: string
           pairing_mode?: string
+          round_count?: number | null
           start_date?: string | null
           subformat1_id?: number | null
           subformat2_id?: number | null
+          subformat_order?: string
           tournament_type: string
           year: number
         }
@@ -723,7 +743,9 @@ export type Database = {
           archived_at?: string | null
           created_at?: string
           end_date?: string | null
+          first_block_rounds?: number | null
           format?: string
+          has_final?: boolean
           id?: number
           is_active?: boolean
           location_address?: string | null
@@ -731,9 +753,11 @@ export type Database = {
           month?: string
           name?: string
           pairing_mode?: string
+          round_count?: number | null
           start_date?: string | null
           subformat1_id?: number | null
           subformat2_id?: number | null
+          subformat_order?: string
           tournament_type?: string
           year?: number
         }
@@ -934,6 +958,16 @@ export type Database = {
       is_tournament_admin: { Args: never; Returns: boolean }
       replace_active_fixture: { Args: { p_rounds: Json }; Returns: undefined }
       set_active_pairing_mode: { Args: { p_mode: string }; Returns: undefined }
+      set_active_round_plan: {
+        Args: {
+          p_first_block_rounds?: number
+          p_has_final: boolean
+          p_pairing_mode: string
+          p_round_count: number
+          p_subformat_order: string
+        }
+        Returns: undefined
+      }
       set_active_player_confirmed: {
         Args: { p_confirmed: boolean; p_player_id: number }
         Returns: undefined

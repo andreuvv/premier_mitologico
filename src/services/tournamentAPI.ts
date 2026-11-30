@@ -19,6 +19,11 @@ import {
   type TournamentRow,
 } from './tournamentQueries';
 
+/** numeric columns may arrive as strings; null/undefined = not stored (legacy). */
+const fraction = (value: number | string | null | undefined): number | null => (
+  value === null || value === undefined || value === '' ? null : Number(value)
+);
+
 export interface Tournament {
   id: number;
   name: string;
@@ -46,6 +51,11 @@ export interface TournamentStanding {
   total_points_scored: number;
   total_matches: number;
   final_position: number;
+  /** Swiss tiebreakers (0-1); null for legacy tournaments. */
+  mwp: number | null;
+  omw: number | null;
+  pgw: number | null;
+  ogw: number | null;
   race_pb: string | null;
   race_bf: string | null;
   race_libre: string | null;
@@ -274,6 +284,10 @@ export const tournamentAPI = {
           total_points_scored: standing.total_points_scored,
           total_matches: standing.total_matches,
           final_position: standing.final_position ?? 0,
+          mwp: fraction(standing.mwp),
+          omw: fraction(standing.omw),
+          pgw: fraction(standing.pgw),
+          ogw: fraction(standing.ogw),
           race_format1: race?.race_format1 ?? null,
           race_format2: race?.race_format2 ?? null,
           ...legacy,

@@ -216,8 +216,8 @@ export default function TournamentTab({ admin, reloadPublicCard }: TournamentTab
         </div>
         <p className={styles.hint}>
           {form.format === 'PBFX'
-            ? 'Las rondas alternan PB y FX.'
-            : 'Las rondas alternan los dos subformatos, empezando por el primero.'}
+            ? 'El primer subformato es el de PB y el segundo el de FX.'
+            : 'El orden (intercalados o por bloques) se elige en Rondas.'}
           {hasFixture && ' Con rondas guardadas no se puede cambiar el bloque: limpia el fixture primero.'}
         </p>
       </div>

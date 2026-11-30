@@ -27,6 +27,11 @@ describe('tournament steps', () => {
     expect(nextStep(tournamentSteps({ ...allRegular, includeExtra: false }))).toBe('cerrar');
   });
 
+  it('asks to configure the rounds until the plan is saved', () => {
+    const rondas = tournamentSteps({ ...base, planSaved: false, regularRoundsSaved: 5 }).find((step) => step.id === 'rondas');
+    expect(rondas).toMatchObject({ done: false, detail: 'Configurar' });
+  });
+
   it('counts a fixed fixture as done once saved', () => {
     const steps = tournamentSteps({ ...base, pairingMode: 'fixed', regularRoundsSaved: 7, hasFinalRound: true, matchesTotal: 28, matchesDone: 3 });
     expect(steps.find((s) => s.id === 'rondas')?.done).toBe(true);

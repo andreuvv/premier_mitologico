@@ -1,11 +1,13 @@
 import { useNavigate } from 'react-router-dom';
 import { FaMedal, FaStar, FaTrophy } from 'react-icons/fa';
 import type { APIFixtureResponse, APIStanding } from '../../services/fixtureAPI';
+import { formatPercentage, type SwissRecord } from '../../utils/swissStandings';
 import styles from '../PremierTournamentPage.module.css';
 import { companionRecordName, recordByRoundType } from './premierUtils';
 
 interface StandingsTabProps {
   standings: APIStanding[];
+  stats: Map<number, SwissRecord>;
   playoffWinners: Set<number>;
   hasExtraRound: boolean;
   loading: boolean;
@@ -24,6 +26,7 @@ const getPositionIcon = (position: number) => {
 
 export default function StandingsTab({
   standings,
+  stats,
   playoffWinners,
   hasExtraRound,
   loading,
@@ -66,23 +69,18 @@ export default function StandingsTab({
               <th title={`Record en rondas Racial ${companion} (Victorias-Empates-Derrotas)`}>
                 Record {companion}
               </th>
-              <th title="Matches Win Rate: (Partidas ganadas / Partidas jugadas) * 100">MWR%</th>
-              <th title="Rounds Win Rate: ((Rondas ganadas + Rondas empatadas * 0.5) / Rondas Jugadas) * 100">RWR%</th>
               <th title="Puntos (3 por victoria, 1 por empate)">Pts</th>
+              <th title="Match Win Percentage: puntos / (3 × rondas jugadas), mínimo 33%">MWP%</th>
+              <th title="Opponents' Match Win: promedio del MWP de tus rivales">OMW%</th>
+              <th title="Player Game Win: partidas ganadas / partidas jugadas, mínimo 33%">PGW%</th>
+              <th title="Opponents' Game Win: promedio del PGW de tus rivales">OGW%</th>
             </tr>
           </thead>
           <tbody>
             {standings.map((player, index) => {
               const position = index + 1;
               const isPlayoffWinner = playoffWinners.has(player.id);
-              const matchWinRate = player.total_matches > 0
-                ? ((player.total_points_scored / player.total_matches) * 100).toFixed(1)
-                : '0.0';
-
-              const totalRounds = player.wins + player.ties + player.losses;
-              const roundWinRate = totalRounds > 0
-                ? (((player.wins + player.ties * 0.5) / totalRounds) * 100).toFixed(1)
-                : '0.0';
+              const swiss = stats.get(player.id);
 
               const recordByType = recordByRoundType(fixtureData, player.name);
 
@@ -134,9 +132,11 @@ export default function StandingsTab({
                     <span className={styles.recordSeparator}>-</span>
                     <span className={styles.recordLosses}>{recordByType.edicion.losses}</span>
                   </td>
-                  <td className={styles.winRateColumn}>{matchWinRate}%</td>
-                  <td className={styles.winRateColumn}>{roundWinRate}%</td>
                   <td className={styles.pointsColumn}>{player.points}</td>
+                  <td className={styles.winRateColumn}>{formatPercentage(swiss?.mwp)}</td>
+                  <td className={styles.winRateColumn}>{formatPercentage(swiss?.omw)}</td>
+                  <td className={styles.winRateColumn}>{formatPercentage(swiss?.pgw)}</td>
+                  <td className={styles.winRateColumn}>{formatPercentage(swiss?.ogw)}</td>
                 </tr>
               );
             })}
@@ -165,9 +165,11 @@ export default function StandingsTab({
           <li><strong>TPG:</strong> Total Partidas Ganadas (partidas individuales ganadas)</li>
           <li><strong>Record Libre:</strong> Record en rondas Racial Libre (Victorias-Empates-Derrotas)</li>
           <li><strong>Record {companion}:</strong> Record en rondas Racial {companion} (Victorias-Empates-Derrotas)</li>
-          <li><strong>MWR%:</strong> Matches Win Rate ( (Partidas ganadas / Partidas jugadas) * 100 )</li>
-          <li><strong>RWR%:</strong> Rounds Win Rate ( ((Rondas ganadas + Rondas empatadas * 0.5) / Rondas Jugadas) * 100 )</li>
-          <li><strong>Pts:</strong> Puntos (3 por victoria, 1 por empate)</li>
+          <li><strong>Pts:</strong> Puntos (3 por victoria, 1 por empate, 0 por derrota; el BYE cuenta como victoria 2-0)</li>
+          <li><strong>MWP%:</strong> Match Win Percentage: puntos / (3 × rondas jugadas), mínimo 33%</li>
+          <li><strong>OMW%:</strong> Opponents' Match Win: promedio del MWP de los rivales enfrentados (el BYE no cuenta como rival)</li>
+          <li><strong>PGW%:</strong> Player Game Win: partidas ganadas / partidas jugadas, mínimo 33%</li>
+          <li><strong>OGW%:</strong> Opponents' Game Win: promedio del PGW de los rivales enfrentados</li>
           {hasExtraRound && (
             <li><FaStar className={styles.playoffIconInline} /> <strong>Ronda de finales:</strong> Posición determinada por resultado de ronda de finales</li>
           )}
@@ -176,13 +178,14 @@ export default function StandingsTab({
 
       <div className={styles.tiebreaker}>
         <h3>Criterios de Desempate</h3>
+        <p>Como en los torneos oficiales (torneos.myl.cl) y los de Magic, sobre las rondas suizas:</p>
         <ol>
-          <li>⭐ <strong>Puntaje total</strong> (mayor puntaje)</li>
-          <li>🏆 <strong>Mayor TPG</strong> (más partidas individuales ganadas)</li>
-          <li>💪 <strong>Mayor cantidad de victorias</strong></li>
-          <li>🎯 <strong>Victoria directa</strong> (ganó al otro jugador empatado durante las rondas)</li>
-          <li>⚔️ <strong>Duelo de desempate</strong> (si ningún criterio anterior resuelve)</li>
+          <li>⭐ <strong>Puntos</strong></li>
+          <li>🛡️ <strong>OMW%</strong>: qué tan bien les fue a tus rivales</li>
+          <li>🏆 <strong>PGW%</strong>: tu porcentaje de partidas ganadas</li>
+          <li>🎯 <strong>OGW%</strong>: el porcentaje de partidas ganadas de tus rivales</li>
         </ol>
+        {hasExtraRound && <p>La ronda de finales (1º vs 2º y 3º vs 4º) decide esos puestos.</p>}
       </div>
     </div>
   );

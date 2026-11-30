@@ -40,42 +40,32 @@ function round(number: number, matches: APIMatchDetail[], isExtra = false): APIF
 const ids = (rows: APIStanding[]) => rows.map((row) => row.id);
 
 describe('orderedStandings', () => {
-  it('orders by points, then total points scored, then wins, then id', () => {
-    const standings = [
-      standing(4, 6, 10, 2),
-      standing(1, 3, 5, 1),
-      standing(2, 6, 12, 2),
-      standing(3, 6, 10, 1),
-      standing(5, 3, 5, 1),
-    ];
-    expect(ids(orderedStandings(standings, { rounds: [] }))).toEqual([2, 4, 3, 1, 5]);
+  it('orders by points, then OMW, PGW and OGW of the regular rounds', () => {
+    // 1 and 3 win (1 by 2-0, 3 by 2-1): same points and OMW, 1 has the better PGW.
+    // 2 and 4 lose with the same PGW (33%); 2's opponent has the higher PGW, so OGW puts 2 first.
+    const standings = [standing(4, 0, 1, 0), standing(3, 3, 2, 1), standing(2, 0, 0, 0), standing(1, 3, 2, 1)];
+    const fixture: APIFixtureResponse = { rounds: [round(1, [match(1, 2, 2, 0), match(3, 4, 2, 1)])] };
+    expect(ids(orderedStandings(standings, fixture))).toEqual([1, 3, 2, 4]);
   });
 
-  it('breaks a two-way tie with the head-to-head result', () => {
-    const standings = [standing(1, 6, 10, 2), standing(2, 6, 10, 2)];
-    const fixture: APIFixtureResponse = { rounds: [round(1, [match(1, 2, 0, 2)])] };
-    // Without head-to-head, id 1 would go first; 2 beat 1, so 2 is ahead.
-    expect(ids(orderedStandings(standings, fixture))).toEqual([2, 1]);
+  it('uses the player id only when everything ties', () => {
+    const standings = [standing(2, 0, 0, 0), standing(1, 0, 0, 0)];
+    expect(ids(orderedStandings(standings, { rounds: [] }))).toEqual([1, 2]);
   });
 
   it('keeps the table sorted when the final round exists but has not been played', () => {
     // Regression: the public page used to return the rows unsorted in this case.
     const standings = [standing(3, 0, 1, 0), standing(1, 9, 12, 3), standing(2, 6, 8, 2)];
     const fixture: APIFixtureResponse = {
-      rounds: [round(1, [match(1, 2, 2, 0)]), round(2, [match(1, 2, null, null)], true)],
+      rounds: [round(1, [match(1, 2, 2, 0), match(3, null, null, null)]), round(2, [match(1, 2, null, null)], true)],
     };
-    expect(ids(orderedStandings(standings, fixture))).toEqual([1, 2, 3]);
+    // 1 won 2-0; 3 had a bye (also a 2-0 win, but its OMW is 0: no opponents); 2 lost.
+    expect(ids(orderedStandings(standings, fixture))).toEqual([1, 3, 2]);
   });
 
-  it('puts the winner of the final first, whatever the totals say', () => {
-    // Before the final: 1 (9 pts) seeded first, 2 (6 pts) second. 2 wins the final 2-0,
-    // so the stored totals tie them on points; the final decides 1st and 2nd.
-    const standings = [
-      standing(1, 9, 6, 3),
-      standing(2, 9, 8, 3),
-      standing(3, 3, 4, 1),
-      standing(4, 0, 1, 0),
-    ];
+  it('puts the winner of the final first, whatever the Swiss standings say', () => {
+    // Seeds from round 1: 1 and 2 won (2-0), 3 and 4 lost. 2 wins the final against 1.
+    const standings = [standing(1, 3, 2, 1), standing(2, 3, 2, 1), standing(3, 0, 0, 0), standing(4, 0, 0, 0)];
     const fixture: APIFixtureResponse = {
       rounds: [round(1, [match(1, 3, 2, 0), match(2, 4, 2, 0)]), round(2, [match(1, 2, 0, 2)], true)],
     };
@@ -83,17 +73,16 @@ describe('orderedStandings', () => {
   });
 
   it('also resolves a 3rd-place match played in the final round', () => {
-    const standings = [
-      standing(1, 12, 10, 4),
-      standing(2, 9, 8, 3),
-      standing(3, 6, 4, 2), // seeded 3rd before the final round
-      standing(4, 6, 6, 2), // seeded 4th, won the 3rd-place match
-    ];
+    // Round 1: 1 beat 3 (2-0), 2 beat 4 (2-1). Both losers have PGW 33%;
+    // OGW ranks 3 (its opponent has PGW 100) above 4 (66.67): seeds 1, 2, 3, 4.
+    const standings = [standing(1, 3, 2, 1), standing(2, 3, 2, 1), standing(3, 0, 0, 0), standing(4, 0, 1, 0)];
     const fixture: APIFixtureResponse = {
-      rounds: [round(1, []), round(2, [match(1, 2, 2, 0), match(3, 4, 0, 2)], true)],
+      rounds: [
+        round(1, [match(1, 3, 2, 0), match(2, 4, 2, 1)]),
+        round(2, [match(1, 2, 2, 0), match(3, 4, 0, 2)], true),
+      ],
     };
-    // Without the final-round results: 1 and 2 tie (9 pts, 8 scored) and keep id order;
-    // 3 has 6 pts and 4 has 3, so 3 is seeded 3rd. 4 won the 3rd-place match.
+    // 4 won the 3rd-place match, so it takes 3rd.
     expect(ids(orderedStandings(standings, fixture))).toEqual([1, 2, 4, 3]);
   });
 });

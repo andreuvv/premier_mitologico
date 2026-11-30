@@ -1,6 +1,7 @@
 import { supabase } from '../config/supabase';
 import { queryClient, queryKeys } from '../lib/queryClient';
 import { asJson, nullableArg } from '../lib/supabaseTypes';
+import type { RoundPlan } from '../utils/roundPlan';
 import type { RoundRobinRound } from '../utils/roundRobin';
 
 export interface CreateTournamentInput {
@@ -28,10 +29,24 @@ export interface ArchiveStandingInput {
   total_points_scored: number;
   total_matches: number;
   final_position: number;
+  /** Swiss tiebreakers, 0-1. */
+  mwp: number;
+  omw: number;
+  pgw: number;
+  ogw: number;
 }
 
+// Database errors the admin can run into, in Spanish.
+const ADMIN_ERRORS: Record<string, string> = {
+  'round count below saved rounds': 'Ya hay más rondas guardadas que esa cantidad.',
+  'final round already saved': 'La final ya está guardada: bórrala primero.',
+  'invalid block size': 'El primer bloque debe dejar al menos una ronda para el segundo subformato.',
+  'previous round is not complete': 'Faltan marcadores de la ronda anterior.',
+  'round number is out of sequence': 'Las rondas cambiaron mientras tanto: recarga la página.',
+};
+
 function raise(error: { message: string } | null, fallback: string) {
-  if (error) throw new Error(error.message || fallback);
+  if (error) throw new Error(ADMIN_ERRORS[error.message] ?? (error.message || fallback));
 }
 
 const rawTournamentAdminAPI = {
@@ -84,6 +99,18 @@ const rawTournamentAdminAPI = {
       p_mode: mode,
     });
     raise(error, 'No se pudo guardar el tipo de rondas');
+  },
+
+  /** Saves how the active tournament's rounds are laid out (mode, count, final, subformat order). */
+  setRoundPlan: async (plan: RoundPlan) => {
+    const { error } = await supabase.rpc('set_active_round_plan', {
+      p_pairing_mode: plan.pairingMode,
+      p_round_count: plan.roundCount,
+      p_has_final: plan.hasFinal,
+      p_subformat_order: plan.order,
+      ...(plan.order === 'blocks' ? { p_first_block_rounds: plan.firstBlockRounds } : {}),
+    });
+    raise(error, 'No se pudo guardar la configuración de rondas');
   },
 
   appendRound: async (round: RoundRobinRound) => {

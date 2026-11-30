@@ -1,81 +1,51 @@
 import type { APIFixtureResponse, APIStanding } from '../services/fixtureAPI';
+import { compareSwiss, swissRecords, type SwissMatch, type SwissRecord } from './swissStandings';
 
+/** Matches of the regular (Swiss) rounds: the final round doesn't count for the standings. */
+export function swissMatchesOf(fixture: APIFixtureResponse): SwissMatch[] {
+  return fixture.rounds
+    .filter((round) => !round.is_extra_round)
+    .flatMap((round) => round.matches.map((match) => ({
+      player1_id: match.player1_id,
+      player2_id: match.player2_id,
+      score1: match.score1,
+      score2: match.score2,
+      completed: match.completed,
+    })));
+}
+
+/** MWP, OMW, PGW and OGW of every player, from the regular rounds. */
+export function swissStatsOf(playerIds: number[], fixture: APIFixtureResponse): Map<number, SwissRecord> {
+  return swissRecords(playerIds, swissMatchesOf(fixture));
+}
+
+/**
+ * Final table: Swiss standings of the regular rounds (points, then OMW, PGW
+ * and OGW, as in Magic tournaments and torneos.myl.cl; player id when tied on
+ * everything), then the final round decides the places of the players in it.
+ */
 export function orderedStandings(standings: APIStanding[], fixture: APIFixtureResponse): APIStanding[] {
+  const stats = swissStatsOf(standings.map((standing) => standing.id), fixture);
   const sorted = [...standings].sort((a, b) => {
-    if (a.points !== b.points) return b.points - a.points;
-    if (a.total_points_scored !== b.total_points_scored) return b.total_points_scored - a.total_points_scored;
-    if (a.wins !== b.wins) return b.wins - a.wins;
-    return a.id - b.id;
+    const left = stats.get(a.id);
+    const right = stats.get(b.id);
+    return (left && right ? compareSwiss(left, right) : 0) || a.id - b.id;
   });
-
-  for (let index = 0; index < sorted.length;) {
-    let end = index + 1;
-    while (
-      end < sorted.length
-      && sorted[index].points === sorted[end].points
-      && sorted[index].total_points_scored === sorted[end].total_points_scored
-      && sorted[index].wins === sorted[end].wins
-    ) {
-      end += 1;
-    }
-    if (end - index === 2 && headToHeadWinner(fixture, sorted[index].id, sorted[end - 1].id) === sorted[end - 1].id) {
-      [sorted[index], sorted[end - 1]] = [sorted[end - 1], sorted[index]];
-    }
-    index = end;
-  }
-
   return applyPlayoffOrder(sorted, fixture);
 }
 
-function headToHeadWinner(fixture: APIFixtureResponse, idA: number, idB: number): number | null {
-  let winsA = 0;
-  let winsB = 0;
-  for (const round of fixture.rounds) {
-    if (round.is_extra_round) continue;
-    for (const match of round.matches) {
-      if (!match.completed || match.score1 === null || match.score2 === null || match.score1 === match.score2) continue;
-      const players = [match.player1_id, match.player2_id];
-      if (!players.includes(idA) || !players.includes(idB)) continue;
-      const winner = match.score1 > match.score2 ? match.player1_id : match.player2_id;
-      if (winner === idA) winsA += 1;
-      else if (winner === idB) winsB += 1;
-    }
-  }
-  if (winsA > winsB) return idA;
-  if (winsB > winsA) return idB;
-  return null;
-}
-
-function applyPlayoffOrder(standings: APIStanding[], fixture: APIFixtureResponse): APIStanding[] {
+/**
+ * In each final-round match (1st vs 2nd, 3rd vs 4th) the winner takes the
+ * higher of the two places the players were seeded in.
+ */
+function applyPlayoffOrder(seeded: APIStanding[], fixture: APIFixtureResponse): APIStanding[] {
   const extraMatches = fixture.rounds
     .filter((round) => round.is_extra_round)
     .flatMap((round) => round.matches)
     .filter((match) => match.completed && match.score1 !== null && match.score2 !== null && match.player2_id !== null);
 
-  if (extraMatches.length === 0) return standings;
+  if (extraMatches.length === 0) return seeded;
 
-  const preExtra = new Map(standings.map((standing) => [standing.id, { ...standing }]));
-  extraMatches.forEach((match) => {
-    const first = preExtra.get(match.player1_id);
-    const second = match.player2_id === null ? undefined : preExtra.get(match.player2_id);
-    if (!first || !second || match.score1 === null || match.score2 === null) return;
-    first.total_points_scored -= match.score1;
-    second.total_points_scored -= match.score2;
-    if (match.score1 > match.score2) {
-      first.points -= 3;
-      first.wins -= 1;
-    } else if (match.score2 > match.score1) {
-      second.points -= 3;
-      second.wins -= 1;
-    } else {
-      first.points -= 1;
-      second.points -= 1;
-      first.ties -= 1;
-      second.ties -= 1;
-    }
-  });
-
-  const seeded = orderedStandings(Array.from(preExtra.values()), { rounds: fixture.rounds.filter((round) => !round.is_extra_round) });
   const seed = new Map(seeded.map((standing, index) => [standing.id, index + 1]));
   const overrides = new Map<number, number>();
   extraMatches.forEach((match) => {
@@ -98,8 +68,8 @@ function applyPlayoffOrder(standings: APIStanding[], fixture: APIFixtureResponse
   const rest = seeded.filter((standing) => !overrides.has(standing.id));
   const result: Array<APIStanding | undefined> = new Array(seeded.length);
   overrides.forEach((position, playerId) => {
-    const standing = standings.find((row) => row.id === playerId);
-    if (standing) result[position - 1] = standing;
+    const standing = seeded.find((row) => row.id === playerId);
+    if (standing && position <= result.length) result[position - 1] = standing;
   });
   let restIndex = 0;
   for (let index = 0; index < result.length; index += 1) {

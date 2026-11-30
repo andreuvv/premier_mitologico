@@ -21,6 +21,11 @@ export interface TournamentRow {
   location_name: string | null;
   location_address: string | null;
   pairing_mode: 'fixed' | 'progressive';
+  /** Round plan; round_count is null until the admin saves it. */
+  round_count: number | null;
+  has_final: boolean;
+  subformat_order: 'alternate' | 'blocks';
+  first_block_rounds: number | null;
   created_at: string;
   archived_at: string | null;
 }
@@ -58,6 +63,11 @@ export interface StandingRow {
   total_points_scored: number;
   total_matches: number;
   final_position: number | null;
+  /** Swiss tiebreakers (0-1); null in tournaments archived before they existed (legacy). */
+  mwp?: number | string | null;
+  omw?: number | string | null;
+  pgw?: number | string | null;
+  ogw?: number | string | null;
 }
 
 export interface RaceRow {

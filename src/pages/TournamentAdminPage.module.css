@@ -1344,3 +1344,54 @@
 
 .player:disabled,
 .playerOn:disabled { cursor: default; opacity: 0.85; }
+
+/* Round plan preview: one chip per round, coloured by subformat block. */
+.planStrip {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 0.4rem;
+  padding: 0;
+}
+
+.planChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  border: 1px dashed rgba(234, 221, 207, 0.25);
+  background: rgba(234, 221, 207, 0.05);
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+.planChip strong {
+  color: var(--beige);
+  font-variant-numeric: tabular-nums;
+}
+
+.planChip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.planChipA { background: rgba(155, 123, 214, 0.14); color: #c8b5ee; border-color: rgba(155, 123, 214, 0.45); }
+.planChipB { background: rgba(224, 121, 74, 0.14); color: #f2ac8a; border-color: rgba(224, 121, 74, 0.45); }
+.planChipFinal { background: rgba(214, 178, 90, 0.16); color: #e6c878; border-color: rgba(214, 178, 90, 0.5); }
+.planChipSaved { border-style: solid; }
+
+.settingBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.settingBlock .settingRow { margin-top: 0.25rem; }

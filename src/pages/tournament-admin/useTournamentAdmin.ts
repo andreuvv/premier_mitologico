@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fixtureAPI, type APIFixtureResponse, type APIPlayer } from '../../services/fixtureAPI';
 import { fetchActiveTournament, fetchRaces, fetchSubformats, fetchVenues, type SubformatRow, type VenueRow } from '../../services/tournamentQueries';
-import { fullCycleLength } from '../../utils/roundRobin';
 import type { RoundRobinRound } from '../../utils/roundRobin';
+import { normalizePlan, samePlan, suggestPlan, type RoundPlan } from '../../utils/roundPlan';
 import {
   emptyForm,
   raceComplete,
   rosterRaces,
   sameForm,
   tournamentSteps,
-  type PairingMode,
   type RaceDraft,
   type ScoreDraft,
   type TournamentForm,
@@ -36,12 +35,11 @@ export function useTournamentAdmin(allowed: boolean | null) {
   const [savedForm, setSavedForm] = useState<TournamentForm | null>(null);
   const [form, setForm] = useState<TournamentForm>(() => emptyForm());
   const formEdited = useRef(false);
-  // Round count isn't stored in the database: default it to a full cycle once.
-  const roundCountSet = useRef(false);
 
-  const [roundCount, setRoundCountState] = useState(7);
-  const [pairingMode, setPairingMode] = useState<PairingMode>('fixed');
-  const [includeExtra, setIncludeExtra] = useState(true);
+  // Round plan: what the database has (or a suggestion while none is saved) and the admin's edits.
+  const [savedPlan, setSavedPlan] = useState<RoundPlan | null>(null);
+  const [planSaved, setPlanSaved] = useState(false);
+  const [planDraft, setPlanDraft] = useState<RoundPlan | null>(null);
   const [preview, setPreview] = useState<RoundRobinRound[]>([]);
   const [extraPairs, setExtraPairs] = useState<Array<[number, number]>>([]);
 
@@ -81,11 +79,30 @@ export function useTournamentAdmin(allowed: boolean | null) {
       setActiveId(active.id);
       setSavedForm(next);
       if (!formEdited.current) setForm(next);
-      if (!roundCountSet.current) {
-        roundCountSet.current = true;
-        setRoundCount(fullCycleLength(livePlayers.length));
+      const pairingMode = active.pairing_mode === 'progressive' ? 'progressive' as const : 'fixed' as const;
+      const regularSaved = liveFixture.rounds.filter((round) => !round.is_extra_round).length;
+      if (active.round_count !== null) {
+        setSavedPlan(normalizePlan({
+          pairingMode,
+          roundCount: active.round_count,
+          hasFinal: active.has_final,
+          order: active.subformat_order === 'blocks' ? 'blocks' : 'alternate',
+          firstBlockRounds: active.first_block_rounds ?? Math.ceil(active.round_count / 2),
+        }, regularSaved));
+        setPlanSaved(true);
+      } else {
+        setSavedPlan(suggestPlan({
+          pairingMode,
+          playerCount: livePlayers.length,
+          setup: next,
+          rounds: liveFixture.rounds.map((round) => ({
+            is_extra_round: round.is_extra_round,
+            format: round.format,
+            subformat_id: formats.find((item) => item.subformat_name === round.subformat)?.subformat_id ?? null,
+          })),
+        }));
+        setPlanSaved(false);
       }
-      setPairingMode(active.pairing_mode === 'progressive' ? 'progressive' : 'fixed');
       // Only this tournament's rows: each player also has rows from past tournaments.
       const raceRows = livePlayers.length > 0 ? await fetchRaces(active.id) : [];
       setSavedRaces(rosterRaces(raceRows, active.id, livePlayers.map((player) => player.id)));
@@ -93,6 +110,8 @@ export function useTournamentAdmin(allowed: boolean | null) {
       setActiveId(null);
       setSavedForm(null);
       setSavedRaces({});
+      setSavedPlan(null);
+      setPlanSaved(false);
     }
     setLoaded(true);
   }, []);
@@ -124,11 +143,6 @@ export function useTournamentAdmin(allowed: boolean | null) {
       setBusy(false);
     }
   }, [load, notify]);
-
-  const setRoundCount = (value: number) => {
-    roundCountSet.current = true;
-    setRoundCountState(value);
-  };
 
   // ── Tournament form ────────────────────────────────────────────────────────
   const updateForm = (patch: Partial<TournamentForm>) => {
@@ -204,6 +218,22 @@ export function useTournamentAdmin(allowed: boolean | null) {
   // ── Progress ───────────────────────────────────────────────────────────────
   const regularRoundsSaved = fixture.rounds.filter((round) => !round.is_extra_round).length;
   const hasFinalRound = fixture.rounds.some((round) => round.is_extra_round);
+
+  // ── Round plan ─────────────────────────────────────────────────────────────
+  const plan = planDraft ?? savedPlan;
+  const updatePlan = (patch: Partial<RoundPlan>) => {
+    const base = planDraft ?? savedPlan;
+    if (!base) return;
+    const next = normalizePlan({ ...base, ...patch }, regularRoundsSaved);
+    setPlanDraft(planSaved && savedPlan && samePlan(next, savedPlan) ? null : next);
+  };
+  const discardPlan = () => setPlanDraft(null);
+  /** Rounds can only be generated once the plan is saved and has no pending edits. */
+  const planReady = planSaved && planDraft === null;
+  // What the rest of the page works with: the saved plan.
+  const pairingMode = savedPlan?.pairingMode ?? 'fixed';
+  const roundCount = savedPlan?.roundCount ?? 0;
+  const includeExtra = savedPlan?.hasFinal ?? false;
   const allMatches = fixture.rounds.flatMap((round) => round.matches);
   const steps = tournamentSteps({
     hasTournament: activeId !== null,
@@ -212,6 +242,7 @@ export function useTournamentAdmin(allowed: boolean | null) {
     pairingMode,
     roundCount,
     includeExtra,
+    planSaved,
     regularRoundsSaved,
     hasFinalRound,
     matchesDone: allMatches.filter((match) => match.completed).length,
@@ -221,7 +252,7 @@ export function useTournamentAdmin(allowed: boolean | null) {
   const unsaved = {
     torneo: formDirty || (!activeId && formEdited.current),
     razas: changedRaceIds.length > 0,
-    rondas: preview.length > 0,
+    rondas: preview.length > 0 || planDraft !== null,
     marcadores: Object.keys(scoreDrafts).length > 0,
     cerrar: false,
   };
@@ -251,7 +282,8 @@ export function useTournamentAdmin(allowed: boolean | null) {
     activeId, players, subformats, venues, subformatName, playerName,
     savedForm, form, updateForm, formDirty, discardForm, acceptFormFromServer,
     rosterIds, savedRaces, raceFor, setRace, changedRaceIds, raceDrafts, discardRaces,
-    roundCount, setRoundCount, pairingMode, setPairingMode, includeExtra, setIncludeExtra,
+    plan, savedPlan, planSaved, planReady, updatePlan, discardPlan, setPlanDraft,
+    roundCount, pairingMode, includeExtra,
     preview, setPreview, extraPairs, setExtraPairs,
     fixture, regularRoundsSaved, hasFinalRound,
     scoreFor, setScore, scoreDrafts, draftReady, discardScores,

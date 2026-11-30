@@ -1,3 +1,5 @@
+import { roundSlot, type SubformatOrder } from './roundPlan';
+
 export interface RoundRobinMatch {
   player1_id: number;
   player2_id: number | null;
@@ -38,8 +40,11 @@ export function generateRoundRobin(options: {
   subformat1Id: number;
   subformat2Id: number | null;
   includeExtraRound: boolean;
+  /** How the two subformats are spread over the rounds (default: alternating). */
+  order?: SubformatOrder;
+  firstBlockRounds?: number;
 }): RoundRobinRound[] {
-  const { playerIds, roundCount, format, subformat1Id, subformat2Id, includeExtraRound } = options;
+  const { playerIds, roundCount, format, subformat1Id, subformat2Id, includeExtraRound, order, firstBlockRounds } = options;
   if (playerIds.length < 2 || roundCount < 1) return [];
 
   const shuffled = shuffle(playerIds);
@@ -50,14 +55,7 @@ export function generateRoundRobin(options: {
 
   for (let roundIndex = 0; roundIndex < roundCount; roundIndex += 1) {
     const cycleRound = roundIndex % roundsPerCycle;
-    const roundFormat: 'PB' | 'FX' = format === 'FX'
-      ? 'FX'
-      : format === 'PB'
-        ? 'PB'
-        : roundIndex % 2 === 0 ? 'PB' : 'FX';
-    const subformatId = format === 'PBFX'
-      ? (roundFormat === 'FX' ? subformat2Id : subformat1Id)
-      : (roundIndex % 2 === 0 ? subformat1Id : (subformat2Id ?? subformat1Id));
+    const slot = roundSlot(roundIndex + 1, { format, subformat1Id, subformat2Id }, order, firstBlockRounds);
 
     const matches: RoundRobinMatch[] = [];
     for (let i = 0; i < size / 2; i += 1) {
@@ -81,8 +79,8 @@ export function generateRoundRobin(options: {
 
     rounds.push({
       round_number: roundIndex + 1,
-      format: roundFormat,
-      subformat_id: subformatId,
+      format: slot.format,
+      subformat_id: slot.subformat_id,
       is_extra_round: false,
       matches,
     });

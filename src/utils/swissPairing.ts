@@ -1,4 +1,6 @@
+import { roundSlot, type SubformatOrder } from './roundPlan';
 import type { RoundRobinMatch, RoundRobinRound } from './roundRobin';
+import { swissOrder, swissRecords, type SwissRecord } from './swissStandings';
 
 export interface SwissHistoryMatch {
   player1_id: number;
@@ -6,13 +8,6 @@ export interface SwissHistoryMatch {
   score1: number | null;
   score2: number | null;
   completed: boolean;
-}
-
-interface PlayerRank {
-  id: number;
-  points: number;
-  wins: number;
-  byes: number;
 }
 
 function shuffle<T>(items: T[]): T[] {
@@ -25,55 +20,34 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 export function standingPoints(playerId: number, matches: SwissHistoryMatch[]): number {
-  return rankPlayer(playerId, matches).points;
+  return swissRecords([playerId], matches).get(playerId)?.points ?? 0;
 }
 
-function rankPlayer(playerId: number, matches: SwissHistoryMatch[]): PlayerRank {
-  let points = 0;
-  let wins = 0;
-  let byes = 0;
+const pairKey = (left: number, right: number) => (left < right ? `${left}-${right}` : `${right}-${left}`);
 
+function playedPairs(matches: SwissHistoryMatch[]): Set<string> {
+  const pairs = new Set<string>();
   matches.forEach((match) => {
-    const isPlayer1 = match.player1_id === playerId;
-    const isPlayer2 = match.player2_id === playerId;
-    if (!isPlayer1 && !isPlayer2) return;
-
-    if (match.player2_id === null) {
-      byes += 1;
-      points += 3;
-      wins += 1;
-      return;
-    }
-
-    if (!match.completed || match.score1 === null || match.score2 === null) return;
-    const own = isPlayer1 ? match.score1 : match.score2;
-    const other = isPlayer1 ? match.score2 : match.score1;
-    if (own > other) {
-      points += 3;
-      wins += 1;
-    } else if (own === other) {
-      points += 1;
-    }
+    if (match.player2_id !== null) pairs.add(pairKey(match.player1_id, match.player2_id));
   });
-
-  return { id: playerId, points, wins, byes };
+  return pairs;
 }
 
-function alreadyPlayed(left: number, right: number, matches: SwissHistoryMatch[]): boolean {
-  return matches.some((match) => (
-    (match.player1_id === left && match.player2_id === right)
-    || (match.player1_id === right && match.player2_id === left)
-  ));
+/** Whether two players already met in these matches (pending ones too). */
+export function isRematch(left: number, right: number, matches: SwissHistoryMatch[]): boolean {
+  return playedPairs(matches).has(pairKey(left, right));
 }
 
 export function previousRoundsReady(matches: SwissHistoryMatch[]): boolean {
   return matches.every((match) => match.player2_id === null || match.completed);
 }
 
+/**
+ * Final round: 1st vs 2nd (the final) and 3rd vs 4th (third place), by the
+ * Swiss standings. The winner of each match takes the higher of the two places.
+ */
 export function finalsPairs(playerIds: number[], history: SwissHistoryMatch[]): Array<[number, number]> {
-  const ranked = playerIds
-    .map((id) => rankPlayer(id, history))
-    .sort((left, right) => right.points - left.points || right.wins - left.wins || left.id - right.id);
+  const ranked = swissOrder([...playerIds].sort((left, right) => left - right), history);
   const pairs: Array<[number, number]> = [];
   for (let index = 0; index + 1 < ranked.length && pairs.length < 2; index += 2) {
     pairs.push([ranked[index].id, ranked[index + 1].id]);
@@ -81,6 +55,102 @@ export function finalsPairs(playerIds: number[], history: SwissHistoryMatch[]): 
   return pairs;
 }
 
+// Enough for any realistic table; past it the greedy pairing is used as is.
+const SEARCH_LIMIT = 50_000;
+
+/**
+ * Top-down pairing like torneos.myl.cl: the highest player without an opponent
+ * meets the next one in the standings he hasn't played. When that leaves
+ * someone further down without a valid opponent, it backtracks and tries the
+ * next candidate, so a rematch only happens when there is no other way.
+ */
+function pairWithoutRematches(order: number[], played: Set<string>): Array<[number, number]> | null {
+  let steps = 0;
+  const search = (waiting: number[]): Array<[number, number]> | null => {
+    if (waiting.length === 0) return [];
+    steps += 1;
+    if (steps > SEARCH_LIMIT) return null;
+    const [home, ...rest] = waiting;
+    for (let index = 0; index < rest.length; index += 1) {
+      const away = rest[index];
+      if (played.has(pairKey(home, away))) continue;
+      const others = search([...rest.slice(0, index), ...rest.slice(index + 1)]);
+      if (others) return [[home, away], ...others];
+      if (steps > SEARCH_LIMIT) return null;
+    }
+    return null;
+  };
+  return search(order);
+}
+
+/** torneos.myl.cl's own rule: next player not yet faced, or simply the next one. */
+function pairGreedy(order: number[], played: Set<string>): Array<[number, number]> {
+  const waiting = [...order];
+  const pairs: Array<[number, number]> = [];
+  while (waiting.length > 1) {
+    const home = waiting.shift() as number;
+    const index = waiting.findIndex((away) => !played.has(pairKey(home, away)));
+    pairs.push([home, waiting.splice(index >= 0 ? index : 0, 1)[0]]);
+  }
+  return pairs;
+}
+
+/**
+ * Who may sit out with an odd number of players, best choice first. Only the
+ * bottom half of the standings is considered, so a leader never gets a free
+ * win: its lowest-ranked players who haven't had a bye, or (only when all of
+ * them have had one) the bottom half again, from the bottom up.
+ */
+function byeCandidates(ranked: SwissRecord[]): number[] {
+  const bottomHalf = ranked.slice(Math.floor(ranked.length / 2)).reverse();
+  const fresh = bottomHalf.filter((record) => record.byes === 0);
+  return (fresh.length > 0 ? fresh : bottomHalf).map((record) => record.id);
+}
+
+export interface SwissPairing {
+  pairs: Array<[number, number]>;
+  bye: number | null;
+  /** Pairs that repeat an earlier match (only when unavoidable). */
+  rematches: number;
+}
+
+/** Pairs a round from the standings; see generateSwissRound. */
+export function pairSwissRound(playerIds: number[], history: SwissHistoryMatch[]): SwissPairing {
+  // Shuffled first, so players tied on every tiebreaker are ordered at random.
+  const ranked = swissOrder(shuffle(playerIds), history);
+  const order = ranked.map((record) => record.id);
+  const played = playedPairs(history);
+  const count = (pairs: Array<[number, number]>) => pairs.filter(([home, away]) => played.has(pairKey(home, away))).length;
+
+  if (order.length % 2 === 0) {
+    const pairs = pairWithoutRematches(order, played) ?? pairGreedy(order, played);
+    return { pairs, bye: null, rematches: count(pairs) };
+  }
+
+  const candidates = byeCandidates(ranked);
+  // Best candidate that still allows a round without rematches; if none does,
+  // the lowest one sits out and a rematch is accepted (the bye never moves up
+  // into the top half to avoid one).
+  for (const bye of candidates) {
+    const pairs = pairWithoutRematches(order.filter((id) => id !== bye), played);
+    if (pairs) return { pairs, bye, rematches: 0 };
+  }
+  const bye = candidates[0];
+  const pairs = pairGreedy(order.filter((id) => id !== bye), played);
+  return { pairs, bye, rematches: count(pairs) };
+}
+
+/**
+ * One Swiss round, as torneos.myl.cl and Magic tournaments pair it:
+ *  - standings by points, then OMW, PGW and OGW (ties at random);
+ *  - with an odd number of players, a bye (a 2-0 win) for the lowest-ranked
+ *    player who hasn't had one, always from the bottom half (if all of it had
+ *    one, it repeats there instead of going to a leader);
+ *  - from the top, each player against the closest one below he hasn't played;
+ *    a rematch only when no other pairing exists;
+ *  - tables in standings order (table 1 = the leaders), the bye last.
+ * The first round has no results yet, so it comes out at random.
+ */
 export function generateSwissRound(options: {
   playerIds: number[];
   history: SwissHistoryMatch[];
@@ -88,52 +158,22 @@ export function generateSwissRound(options: {
   format: 'PB' | 'FX' | 'PBFX';
   subformat1Id: number;
   subformat2Id: number | null;
+  /** How the two subformats are spread over the rounds (default: alternating). */
+  order?: SubformatOrder;
+  firstBlockRounds?: number;
 }): RoundRobinRound | null {
-  const { playerIds, history, roundNumber, format, subformat1Id, subformat2Id } = options;
+  const { playerIds, history, roundNumber, format, subformat1Id, subformat2Id, order, firstBlockRounds } = options;
   if (playerIds.length < 2 || roundNumber < 1) return null;
 
-  const roundIndex = roundNumber - 1;
-  const roundFormat: 'PB' | 'FX' = format === 'FX'
-    ? 'FX'
-    : format === 'PB'
-      ? 'PB'
-      : roundIndex % 2 === 0 ? 'PB' : 'FX';
-  const subformatId = format === 'PBFX'
-    ? (roundFormat === 'FX' ? subformat2Id : subformat1Id)
-    : (roundIndex % 2 === 0 ? subformat1Id : (subformat2Id ?? subformat1Id));
-
-  const ranked = shuffle(playerIds.map((id) => rankPlayer(id, history)))
-    .sort((left, right) => right.points - left.points || right.wins - left.wins);
-  const waiting = [...ranked];
-  const matches: RoundRobinMatch[] = [];
-  let bye: RoundRobinMatch | null = null;
-
-  if (waiting.length % 2 === 1) {
-    let byeIndex = waiting.length - 1;
-    for (let index = waiting.length - 1; index >= 0; index -= 1) {
-      if (waiting[index].byes === 0) {
-        byeIndex = index;
-        break;
-      }
-    }
-    const sitting = waiting.splice(byeIndex, 1)[0];
-    bye = { player1_id: sitting.id, player2_id: null };
-  }
-
-  while (waiting.length > 1) {
-    const home = waiting.shift();
-    if (!home) break;
-    const opponentIndex = waiting.findIndex((player) => !alreadyPlayed(home.id, player.id, history));
-    const away = waiting.splice(opponentIndex >= 0 ? opponentIndex : 0, 1)[0];
-    matches.push({ player1_id: home.id, player2_id: away.id });
-  }
-
-  if (bye) matches.push(bye);
+  const slot = roundSlot(roundNumber, { format, subformat1Id, subformat2Id }, order, firstBlockRounds);
+  const { pairs, bye } = pairSwissRound(playerIds, history);
+  const matches: RoundRobinMatch[] = pairs.map(([home, away]) => ({ player1_id: home, player2_id: away }));
+  if (bye !== null) matches.push({ player1_id: bye, player2_id: null });
 
   return {
     round_number: roundNumber,
-    format: roundFormat,
-    subformat_id: subformatId,
+    format: slot.format,
+    subformat_id: slot.subformat_id,
     is_extra_round: false,
     matches,
   };

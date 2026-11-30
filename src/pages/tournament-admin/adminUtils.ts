@@ -110,6 +110,8 @@ export interface ProgressInput {
   pairingMode: PairingMode;
   roundCount: number;
   includeExtra: boolean;
+  /** Whether the round plan is saved (until then rounds can't be generated). Default true. */
+  planSaved?: boolean;
   regularRoundsSaved: number;
   hasFinalRound: boolean;
   matchesDone: number;
@@ -128,14 +130,13 @@ export interface StepStatus {
 /** Status of each step of running a tournament, in order. */
 export function tournamentSteps(input: ProgressInput): StepStatus[] {
   const {
-    hasTournament, playerCount, racesComplete, pairingMode, roundCount, includeExtra,
-    regularRoundsSaved, hasFinalRound, matchesDone, matchesTotal,
+    hasTournament, playerCount, racesComplete, roundCount, includeExtra,
+    regularRoundsSaved, hasFinalRound, matchesDone, matchesTotal, planSaved = true,
   } = input;
   const roundsPlanned = roundCount + (includeExtra ? 1 : 0);
   const roundsSaved = regularRoundsSaved + (hasFinalRound ? 1 : 0);
-  const roundsDone = pairingMode === 'fixed'
-    ? regularRoundsSaved > 0
-    : regularRoundsSaved >= roundCount && (!includeExtra || hasFinalRound);
+  // Both modes follow the saved plan: done once every planned round (and the final) is saved.
+  const roundsDone = planSaved && regularRoundsSaved >= roundCount && (!includeExtra || hasFinalRound);
 
   return [
     {
@@ -156,7 +157,7 @@ export function tournamentSteps(input: ProgressInput): StepStatus[] {
       id: 'rondas',
       label: 'Rondas',
       done: hasTournament && roundsDone,
-      detail: pairingMode === 'fixed' && regularRoundsSaved > 0 ? `${roundsSaved}` : `${roundsSaved}/${roundsPlanned}`,
+      detail: planSaved ? `${roundsSaved}/${roundsPlanned}` : 'Configurar',
       disabled: !hasTournament,
     },
     {

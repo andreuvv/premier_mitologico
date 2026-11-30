@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { FaMedal, FaStar, FaTrophy } from 'react-icons/fa';
 import type { Tournament, TournamentRound, TournamentStanding } from '../../services/tournamentAPI';
 import styles from '../TournamentHistoryPage.module.css';
+import { formatPercentage } from '../../utils/swissStandings';
 import FormatDescription from './FormatDescription';
 import {
   calculateRoundWinRate,
@@ -41,6 +42,9 @@ export default function TournamentStandingsView({
   const raceLabels = raceColumnLabels(tournament);
   const recordLabels = recordColumnLabels(tournament);
   const formatName = tournament?.format === 'PB' ? 'Primer Bloque' : 'Furia Extendido';
+  // Tournaments archived with the Swiss tiebreakers (OMW, PGW, OGW). Older ones
+  // have none stored and keep their original table (legacy).
+  const swiss = standings.some((standing) => standing.omw !== null);
 
   return (
     <div className={styles.standingsView}>
@@ -70,9 +74,21 @@ export default function TournamentStandingsView({
               <th title="Total Partidas Ganadas (partidas individuales ganadas)">TPG</th>
               <th title={recordLabels.libreTitle}>{recordLabels.libre}</th>
               <th title={recordLabels.edicionTitle}>{recordLabels.edicion}</th>
-              <th title="Matches Win Rate: (Partidas ganadas / Partidas jugadas) * 100">MWR%</th>
-              <th title="Rounds Win Rate: ((Rondas ganadas + Rondas empatadas * 0.5) / Rondas Jugadas) * 100">RWR%</th>
-              <th title="Puntos (3 por victoria, 1 por empate)">Pts</th>
+              {swiss ? (
+                <>
+                  <th title="Puntos (3 por victoria, 1 por empate)">Pts</th>
+                  <th title="Match Win Percentage: puntos / (3 × rondas jugadas), mínimo 33%">MWP%</th>
+                  <th title="Opponents' Match Win: promedio del MWP de los rivales">OMW%</th>
+                  <th title="Player Game Win: partidas ganadas / partidas jugadas, mínimo 33%">PGW%</th>
+                  <th title="Opponents' Game Win: promedio del PGW de los rivales">OGW%</th>
+                </>
+              ) : (
+                <>
+                  <th title="Matches Win Rate: (Partidas ganadas / Partidas jugadas) * 100">MWR%</th>
+                  <th title="Rounds Win Rate: ((Rondas ganadas + Rondas empatadas * 0.5) / Rondas Jugadas) * 100">RWR%</th>
+                  <th title="Puntos (3 por victoria, 1 por empate)">Pts</th>
+                </>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -135,9 +151,21 @@ export default function TournamentStandingsView({
                     <span className={styles.recordSeparator}>-</span>
                     <span className={styles.recordLosses}>{recordByType.edicion.losses}</span>
                   </td>
-                  <td className={styles.winRateColumn}>{calculateWinRate(standing)}%</td>
-                  <td className={styles.winRateColumn}>{calculateRoundWinRate(standing)}%</td>
-                  <td className={styles.pointsColumn}>{standing.points}</td>
+                  {swiss ? (
+                    <>
+                      <td className={styles.pointsColumn}>{standing.points}</td>
+                      <td className={styles.winRateColumn}>{formatPercentage(standing.mwp)}</td>
+                      <td className={styles.winRateColumn}>{formatPercentage(standing.omw)}</td>
+                      <td className={styles.winRateColumn}>{formatPercentage(standing.pgw)}</td>
+                      <td className={styles.winRateColumn}>{formatPercentage(standing.ogw)}</td>
+                    </>
+                  ) : (
+                    <>
+                      <td className={styles.winRateColumn}>{calculateWinRate(standing)}%</td>
+                      <td className={styles.winRateColumn}>{calculateRoundWinRate(standing)}%</td>
+                      <td className={styles.pointsColumn}>{standing.points}</td>
+                    </>
+                  )}
                 </tr>
               );
             })}
@@ -159,15 +187,35 @@ export default function TournamentStandingsView({
           <li><strong>TPG:</strong> Total Partidas Ganadas (partidas individuales ganadas)</li>
           <li><strong>{recordLabels.libre}:</strong> {recordLabels.libreTitle}</li>
           <li><strong>{recordLabels.edicion}:</strong> {recordLabels.edicionTitle}</li>
-          <li><strong>MWR%:</strong> Matches Win Rate ( (Partidas ganadas / Partidas jugadas) * 100 )</li>
-          <li><strong>RWR%:</strong> Rounds Win Rate ( ((Rondas ganadas + Rondas empatadas * 0.5) / Rondas Jugadas) * 100 )</li>
-          <li><strong>Pts:</strong> Puntos (3 por victoria, 1 por empate)</li>
+          {swiss ? (
+            <>
+              <li><strong>Pts:</strong> Puntos (3 por victoria, 1 por empate, 0 por derrota; el BYE cuenta como victoria 2-0)</li>
+              <li><strong>MWP%:</strong> Match Win Percentage: puntos / (3 × rondas jugadas), mínimo 33%</li>
+              <li><strong>OMW%:</strong> Opponents' Match Win: promedio del MWP de los rivales enfrentados (el BYE no cuenta como rival)</li>
+              <li><strong>PGW%:</strong> Player Game Win: partidas ganadas / partidas jugadas, mínimo 33%</li>
+              <li><strong>OGW%:</strong> Opponents' Game Win: promedio del PGW de los rivales enfrentados</li>
+            </>
+          ) : (
+            <>
+              <li><strong>MWR%:</strong> Matches Win Rate ( (Partidas ganadas / Partidas jugadas) * 100 )</li>
+              <li><strong>RWR%:</strong> Rounds Win Rate ( ((Rondas ganadas + Rondas empatadas * 0.5) / Rondas Jugadas) * 100 )</li>
+              <li><strong>Pts:</strong> Puntos (3 por victoria, 1 por empate)</li>
+            </>
+          )}
         </ul>
       </div>
 
       {/* Tie Breakers */}
       <div className={styles.tieBreakers}>
         <h3>Criterios de Desempate</h3>
+        {swiss ? (
+          <ol>
+            <li>⭐ <strong>Puntos</strong></li>
+            <li>🛡️ <strong>OMW%</strong>: qué tan bien les fue a los rivales</li>
+            <li>🏆 <strong>PGW%</strong>: porcentaje de partidas ganadas</li>
+            <li>🎯 <strong>OGW%</strong>: porcentaje de partidas ganadas de los rivales</li>
+          </ol>
+        ) : (
         <ol>
           <li>⭐ <strong>Puntaje total</strong> (mayor puntaje)</li>
           <li>🏆 <strong>Mayor TPG</strong> (más partidas individuales ganadas)</li>
@@ -175,6 +223,7 @@ export default function TournamentStandingsView({
           <li>🎯 <strong>Victoria directa</strong> (ganó al otro jugador empatado durante las rondas)</li>
           <li>⚔️ <strong>Duelo de desempate</strong> (si ningún criterio anterior resuelve)</li>
         </ol>
+        )}
       </div>
     </div>
   );

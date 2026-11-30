@@ -123,6 +123,7 @@ const PremierTournamentPage = () => {
         <div className={styles.tabContent}>
           <StandingsTab
             standings={live.standings}
+            stats={live.stats}
             playoffWinners={live.playoffWinners}
             hasExtraRound={live.hasExtraRound}
             loading={live.standingsLoading}

@@ -1,14 +1,18 @@
 import type { APIFixtureResponse, APIStanding } from '../../services/fixtureAPI';
-import { orderedStandings, playoffWinnerIds } from '../../utils/finalPositions';
+import { orderedStandings, playoffWinnerIds, swissStatsOf } from '../../utils/finalPositions';
+import type { SwissRecord } from '../../utils/swissStandings';
 
 export interface StandingsView {
   standings: APIStanding[];
+  /** MWP, OMW, PGW and OGW per player (regular rounds). */
+  stats: Map<number, SwissRecord>;
   playoffWinners: Set<number>;
   hasExtraRound: boolean;
 }
 
 export const EMPTY_STANDINGS_VIEW: StandingsView = {
   standings: [],
+  stats: new Map(),
   playoffWinners: new Set(),
   hasExtraRound: false,
 };
@@ -17,6 +21,7 @@ export const EMPTY_STANDINGS_VIEW: StandingsView = {
 // covered by tests), so the public table always matches the archived result.
 export const buildStandingsView = (data: APIStanding[], fixture: APIFixtureResponse): StandingsView => ({
   standings: orderedStandings(data, fixture),
+  stats: swissStatsOf(data.map((standing) => standing.id), fixture),
   playoffWinners: playoffWinnerIds(fixture),
   hasExtraRound: fixture.rounds.some((round) => round.is_extra_round),
 });

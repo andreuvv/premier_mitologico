@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fixtureAPI } from '../../services/fixtureAPI';
 import { tournamentAdminAPI } from '../../services/tournamentAdminService';
-import { orderedStandings } from '../../utils/finalPositions';
+import { orderedStandings, swissStatsOf } from '../../utils/finalPositions';
 import { raceComplete, type StepId } from './adminUtils';
 import { ConfirmDialog, InfoTip } from './ui';
 import type { TournamentAdminState } from './useTournamentAdmin';
@@ -48,6 +48,8 @@ export default function ArchiveTab({ admin, onGo }: ArchiveTabProps) {
 
   const archive = async () => {
     const ordered = await loadFinalStandings();
+    const liveFixture = await fixtureAPI.getFixture();
+    const stats = swissStatsOf(ordered.map((standing) => standing.id), liveFixture);
     await tournamentAdminAPI.archive(ordered.map((standing, index) => ({
       player_id: standing.id,
       matches_played: standing.matches_played,
@@ -58,6 +60,10 @@ export default function ArchiveTab({ admin, onGo }: ArchiveTabProps) {
       total_points_scored: standing.total_points_scored,
       total_matches: standing.total_matches,
       final_position: index + 1,
+      mwp: stats.get(standing.id)?.mwp ?? 0,
+      omw: stats.get(standing.id)?.omw ?? 0,
+      pgw: stats.get(standing.id)?.pgw ?? 0,
+      ogw: stats.get(standing.id)?.ogw ?? 0,
     })));
   };
 
