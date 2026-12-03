@@ -86,7 +86,14 @@ export function raceChoices(side: 'PB' | 'FX', current: string): string[] {
   return choices;
 }
 
+/** A race that belongs to the block (empty counts as valid: it is just missing). */
+export const raceFits = (side: 'PB' | 'FX', race: string) => !race || (side === 'PB' ? PB_RACES : FX_RACES).includes(race);
+
 export const raceComplete = (race: RaceDraft | undefined) => Boolean(race?.race1 && race?.race2);
+
+/** Both races set and each one from its own block (e.g. no Faraón in a Furia tournament). */
+export const raceValid = (race: RaceDraft | undefined, sides: ['PB' | 'FX', 'PB' | 'FX']) =>
+  raceComplete(race) && raceFits(sides[0], race?.race1 ?? '') && raceFits(sides[1], race?.race2 ?? '');
 
 type RaceRowLike = { tournament_id: number; player_id: number; race_format1: string | null; race_format2: string | null };
 

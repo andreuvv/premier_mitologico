@@ -24,7 +24,6 @@ export default function ReworkComparisonList({
   onDisplayCountChange,
 }: ReworkComparisonListProps) {
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
-  const sentinelRef = useRef<HTMLDivElement>(null);
   const loadMoreLockRef = useRef(false);
 
   const visibleGroups = groups.slice(0, visibleCount);
@@ -46,22 +45,6 @@ export default function ReworkComparisonList({
       loadMoreLockRef.current = false;
     });
   }, [groups.length]);
-
-  // Infinite scroll via intersection observer
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel || !hasMore) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) loadMore();
-      },
-      { rootMargin: '300px' },
-    );
-
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [hasMore, loadMore, visibleCount]);
 
   // Load enough rows for scroll restoration after back-navigation
   useEffect(() => {
@@ -103,9 +86,9 @@ export default function ReworkComparisonList({
       </div>
 
       {hasMore && (
-        <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true">
-          <span className={styles.loadingMore}>Cargando más reworks...</span>
-        </div>
+        <button type="button" className={styles.loadMore} onClick={loadMore}>
+          Cargar más reworks
+        </button>
       )}
     </div>
   );

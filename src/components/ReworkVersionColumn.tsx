@@ -8,6 +8,9 @@ interface ReworkVersionColumnProps {
   versions: CollectionCard[];
   onViewCard?: (card: CollectionCard) => void;
   showNewestBadge?: boolean;
+  /** Versión elegida, si el padre controla el selector */
+  index?: number;
+  onIndexChange?: (index: number) => void;
 }
 
 export default function ReworkVersionColumn({
@@ -15,8 +18,16 @@ export default function ReworkVersionColumn({
   versions,
   onViewCard,
   showNewestBadge = false,
+  index: controlledIndex,
+  onIndexChange,
 }: ReworkVersionColumnProps) {
-  const [index, setIndex] = useState(0);
+  const [ownIndex, setOwnIndex] = useState(0);
+  const index = controlledIndex ?? ownIndex;
+  const setIndex = (update: (i: number) => number) => {
+    const next = update(index);
+    if (onIndexChange) onIndexChange(next);
+    else setOwnIndex(next);
+  };
   const safeIndex = versions.length > 0 ? Math.min(index, versions.length - 1) : 0;
   const card = versions[safeIndex];
   const hasMultiple = versions.length > 1;

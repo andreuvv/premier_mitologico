@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { FaInfoCircle, FaList, FaImages } from 'react-icons/fa';
+import { FaArrowRight, FaEye, FaSearch } from 'react-icons/fa';
 import { BanListFormat, BanListCategory, BanListData, BanListCard } from '../types/banlist';
 import { CollectionCard, CollectionFormat } from '../types/collection';
 import { loadBanlist } from '../services/banlistService';
@@ -8,14 +8,12 @@ import { loadCollectionCards } from '../services/collectionService';
 import { getLatestTwoMonthlyBanlists, MonthlyBanlistSnapshot } from '../services/monthlyBanlistService';
 import { useIsAdmin } from '../hooks/useIsAdmin';
 import BanlistEditorModal from '../components/BanlistEditorModal';
-import FormatSummaryRow from '../components/FormatSummaryRow';
-import BanlistMarqueeCarousel from '../components/BanlistMarqueeCarousel';
 import CardDetailModal from '../components/CardDetailModal';
 import SectionLoader from '../components/loading/SectionLoader';
 import { banlistSummaries, ChangeType, FormatSummary, lastUpdateMonth } from '../data/banlistSummary';
+import { cardKindLabel } from '../utils/cardLabels';
+import CardTypeIcon from '../components/CardTypeIcon';
 import styles from './BanlistPage.module.css';
-
-type ViewMode = 'carousel' | 'grid';
 
 const formatToSlug: Record<BanListFormat, string> = {
   [BanListFormat.PRIMER_BLOQUE_LIBRE]: 'pb-libre',
@@ -71,11 +69,20 @@ const CATEGORY_SECTIONS: {
   label: string;
   key: keyof Pick<BanListData, 'banned' | 'limitedX1' | 'limitedX2'>;
   panelClass: string;
+  hint: string;
 }[] = [
-  { category: BanListCategory.BANNED, label: 'Baneadas', key: 'banned', panelClass: 'categoryPanelBanned' },
-  { category: BanListCategory.LIMITED_X1, label: 'Limitadas x1', key: 'limitedX1', panelClass: 'categoryPanelLimitedX1' },
-  { category: BanListCategory.LIMITED_X2, label: 'Limitadas x2', key: 'limitedX2', panelClass: 'categoryPanelLimitedX2' },
+  { category: BanListCategory.BANNED, label: 'Baneadas', key: 'banned', panelClass: 'categoryBanned', hint: 'No se pueden usar' },
+  { category: BanListCategory.LIMITED_X1, label: 'Limitadas x1', key: 'limitedX1', panelClass: 'categoryX1', hint: 'Máximo 1 copia por mazo' },
+  { category: BanListCategory.LIMITED_X2, label: 'Limitadas x2', key: 'limitedX2', panelClass: 'categoryX2', hint: 'Máximo 2 copias por mazo' },
 ];
+
+const statusClass = (label: string): string => {
+  const normalized = label.toLowerCase();
+  if (normalized.includes('banead')) return styles.statusBanned;
+  if (normalized.includes('x1')) return styles.statusX1;
+  if (normalized.includes('x2')) return styles.statusX2;
+  return styles.statusFree;
+};
 
 const getMonthYearLabel = (lastUpdated: string): string => {
   const monthMatch = lastUpdated.match(/^(\d{4})-(\d{2})/);
@@ -177,6 +184,7 @@ const compareBanlistChanges = (previous: BanListData, current: BanListData): For
       changeType,
       imageUrl: currEntry?.card.imageUrl || prevEntry?.card.imageUrl,
       cardId: banListCard?.id,
+      cardType: banListCard?.type,
     });
   });
 
@@ -191,14 +199,15 @@ const BanlistPage = () => {
   const [selectedFormat, setSelectedFormat] = useState<BanListFormat>(
     formatSlug && slugToFormat[formatSlug] ? slugToFormat[formatSlug] : BanListFormat.PRIMER_BLOQUE_EDICION,
   );
-  const [viewMode, setViewMode] = useState<ViewMode>('carousel');
+  const [query, setQuery] = useState('');
+  const [openPreview, setOpenPreview] = useState<string | null>(null);
+  // En celular las categorías se despliegan de a una; la primera parte abierta.
+  const [openCategory, setOpenCategory] = useState<string | null>('banned');
   const [banlistData, setBanlistData] = useState<BanListData | null>(null);
   const [loading, setLoading] = useState(true);
   const { isAdmin } = useIsAdmin();
   const [showEditor, setShowEditor] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [showInfoPopup, setShowInfoPopup] = useState(false);
-  const [showAccordion, setShowAccordion] = useState(false);
   const [computedSummaries, setComputedSummaries] = useState<Record<BanListFormat, FormatSummary[]>>(banlistSummaries);
   const [computedSummaryMonth, setComputedSummaryMonth] = useState<string>(lastUpdateMonth);
   const [allCards, setAllCards] = useState<CollectionCard[]>([]);
@@ -348,170 +357,215 @@ const BanlistPage = () => {
     setModalCards([]);
   };
 
+  const kindOf = (card: { name: string; id?: number; type?: string; imageUrl?: string }): string => {
+    const resolved = resolveCollectionCard({ name: card.name, id: card.id, type: card.type ?? '', imageUrl: card.imageUrl ?? '' });
+    return cardKindLabel(resolved?.type ?? card.type, resolved?.race);
+  };
+
+  const currentTab = FORMAT_TABS.find((tab) => tab.format === selectedFormat) ?? FORMAT_TABS[0];
+  const changes = computedSummaries[selectedFormat] ?? [];
+  const changedBefore = new Map(changes.map((change) => [change.card.toLowerCase(), change.pastMonth] as const));
+  // The summary's cards, so the card modal can move through them.
+  const changeCards: BanListCard[] = changes.map((change) => ({ name: change.card, id: change.cardId, type: change.cardType ?? '', imageUrl: change.imageUrl ?? '' }));
+  const typeOf = (card: { name: string; id?: number; type?: string; imageUrl?: string }): string | undefined =>
+    resolveCollectionCard({ name: card.name, id: card.id, type: card.type ?? '', imageUrl: card.imageUrl ?? '' })?.type ?? card.type;
+  const changesMonth = computedSummaryMonth.replace(/\s+de\s+\d{4}$/i, '').replace(/\s+\d{4}$/, '').toLowerCase();
+  const normalizedQuery = query.trim().toLocaleLowerCase('es');
+  const updatedLabel = banlistData ? getMonthYearLabel(banlistData.lastUpdated).toLowerCase() : '';
+
   return (
-    <div className={styles.container}>
-      <div className={styles.accordion}>
-        <button
-          className={styles.accordionHeader}
-          onClick={() => setShowAccordion(!showAccordion)}
-        >
-          <span>Resumen actualización {computedSummaryMonth}</span>
-          <span className={styles.accordionChevron}>{showAccordion ? '▾' : '▸'}</span>
-        </button>
-        {showAccordion && (
-          <div className={styles.accordionBody}>
-            <FormatSummaryRow summaries={computedSummaries} />
-          </div>
-        )}
+    <div className={styles.page}>
+      <div className={styles.pageHeader}>
+        <div>
+          <h1 className={styles.title}>Ban List</h1>
+          {updatedLabel && <p className={styles.subtitle}>Actualizada en {updatedLabel}</p>}
+        </div>
+        <div className={styles.headerActions}>
+          {isAdmin && banlistData && (
+            <button type="button" className={styles.secondaryButton} onClick={() => setShowEditor(true)}>
+              Editar este formato
+            </button>
+          )}
+          <label className={styles.search}>
+            <FaSearch aria-hidden="true" className={styles.searchIcon} />
+            <span className={styles.srOnly}>Buscar en la lista</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Buscar una carta en la lista"
+            />
+          </label>
+        </div>
       </div>
 
-      <div className={styles.controls}>
-        <div className={styles.formatTabs}>
-          {FORMAT_TABS.map(({ format, label, labelLine1, labelLine2, isPb }) => (
+      <div className={styles.formatTabs} role="tablist" aria-label="Formato">
+        {FORMAT_TABS.map(({ format, labelLine2, isPb }) => {
+          const selected = selectedFormat === format;
+          return (
             <button
               key={format}
               type="button"
-              className={`${styles.formatTab} ${selectedFormat === format ? styles.formatTabActive : ''} ${selectedFormat === format ? (isPb ? styles.formatTabPb : styles.formatTabFx) : ''}`}
+              role="tab"
+              aria-selected={selected}
+              className={`${styles.formatTab} ${selected ? styles.formatTabActive : ''}`}
               onClick={() => handleFormatChange(format)}
-              aria-label={label}
             >
-              <span className={styles.formatTabLabelDesktop}>{label}</span>
-              <span className={styles.formatTabLabelMobile}>
-                <span>{labelLine1}</span>
-                <span>{labelLine2}</span>
+              <span className={`${styles.formatFamily} ${isPb ? styles.pb : styles.fx}`}>
+                <span className={styles.formatDot} aria-hidden="true" />
+                {isPb ? 'Primer Bloque' : 'Furia Extendido'}
               </span>
+              <span className={styles.formatName}>Racial {labelLine2}</span>
             </button>
-          ))}
-        </div>
-
-        <div className={styles.metaRow}>
-          {banlistData && (
-            <div className={styles.lastUpdatedWrapper}>
-              <p className={styles.lastUpdated}>
-                Última actualización: {getMonthYearLabel(banlistData.lastUpdated)}
-              </p>
-              {isAdmin && (
-                <button
-                  type="button"
-                  className={styles.editButton}
-                  onClick={() => setShowEditor(true)}
-                >
-                  Editar formato actual
-                </button>
-              )}
-              <div className={styles.infoIconContainer}>
-                <FaInfoCircle
-                  className={styles.infoIcon}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowInfoPopup(!showInfoPopup);
-                  }}
-                />
-                <div className={styles.tooltip}>
-                  Información importante de las restricciones.
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className={styles.viewToggle}>
-            <button
-              type="button"
-              className={`${styles.viewToggleButton} ${viewMode === 'carousel' ? styles.viewToggleActive : ''}`}
-              onClick={() => setViewMode('carousel')}
-              aria-pressed={viewMode === 'carousel'}
-              aria-label="Vista carrusel"
-              title="Vista carrusel"
-            >
-              <FaImages />
-            </button>
-            <button
-              type="button"
-              className={`${styles.viewToggleButton} ${viewMode === 'grid' ? styles.viewToggleActive : ''}`}
-              onClick={() => setViewMode('grid')}
-              aria-pressed={viewMode === 'grid'}
-              aria-label="Vista grilla"
-              title="Vista grilla"
-            >
-              <FaList />
-            </button>
-          </div>
-        </div>
+          );
+        })}
       </div>
+
+      {changes.length > 0 && (
+        <section className={styles.changes} aria-labelledby="banlist-changes-title">
+          <div className={styles.changesHeader}>
+            <h2 id="banlist-changes-title" className={styles.sectionTitle}>Cambios de {changesMonth}</h2>
+            <span className={styles.changesLead}>
+              <span className={styles.leadLong}>
+                {changes.length} {changes.length === 1 ? 'carta cambió' : 'cartas cambiaron'} su restricción en Racial {currentTab.labelLine2}
+              </span>
+              <span className={styles.leadShort}>{changes.length} {changes.length === 1 ? 'carta' : 'cartas'}</span>
+            </span>
+          </div>
+          <ul className={styles.changesGrid}>
+            {changes.map((change) => {
+              const card: BanListCard = { name: change.card, id: change.cardId, type: change.cardType ?? '', imageUrl: change.imageUrl ?? '' };
+              return (
+                <li key={change.card} className={styles.changeItem}>
+                  <button
+                    type="button"
+                    className={styles.changeButton}
+                    onClick={() => handleCardClick(card, changeCards)}
+                    aria-label={`Ver la carta ${change.card}: ${change.pastMonth} pasa a ${change.currentMonth}`}
+                  >
+                    {change.imageUrl ? (
+                      <img src={change.imageUrl} alt="" className={styles.changeThumb} loading="lazy" />
+                    ) : (
+                      <span className={`${styles.changeThumb} ${styles.changeThumbEmpty}`} aria-hidden="true">
+                        <CardTypeIcon type={typeOf(card)} />
+                      </span>
+                    )}
+                    <span className={styles.changeText}>
+                      <span className={styles.changeName}>{change.card}</span>
+                      <span className={styles.kind}>
+                        <CardTypeIcon type={typeOf(card)} className={styles.typeIcon} />
+                        {kindOf(card)}
+                      </span>
+                      <span className={styles.changeStatuses}>
+                        <span className={`${styles.status} ${statusClass(change.pastMonth)}`}>{change.pastMonth}</span>
+                        <FaArrowRight className={styles.changeArrow} aria-hidden="true" />
+                        <span className={`${styles.status} ${statusClass(change.currentMonth)}`}>{change.currentMonth}</span>
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      <details className={styles.howTo}>
+        <summary>Cómo se leen las restricciones</summary>
+        <ul>
+          <li>Baneada: no puede estar en tu mazo.</li>
+          <li>Limitada x1 / x2: puedes llevar como máximo 1 o 2 copias.</li>
+          <li>Una carta que no aparece en la lista no tiene restricción en este formato.</li>
+          <li>En todos los formatos no se pueden usar Aliados sin raza ni cartas con «SP» en su nombre; en Primer Bloque tampoco las cartas con ★.</li>
+          <li>Las restricciones aplican a cualquier versión de la carta; las imágenes son referenciales.</li>
+        </ul>
+      </details>
 
       {loading ? (
         <SectionLoader message="Cargando lista..." />
       ) : banlistData ? (
-        <div className={styles.categoriesContainer}>
-          {CATEGORY_SECTIONS.map(({ label, key, panelClass }) => {
+        <div className={styles.categories}>
+          {CATEGORY_SECTIONS.map(({ label, key, panelClass, hint }) => {
             const sectionCards = banlistData[key];
-            const panelStyleClass = styles[panelClass as keyof typeof styles];
-
+            const visibleCards = normalizedQuery
+              ? sectionCards.filter((card) => card.name.toLocaleLowerCase('es').includes(normalizedQuery))
+              : sectionCards;
+            const expanded = Boolean(normalizedQuery) || openCategory === key;
             return (
-              <section key={key} className={styles.categorySection}>
-                <div className={`${styles.categoryPanel} ${panelStyleClass}`}>
-                  <h3 className={styles.categoryTitle}>{label}</h3>
-                  {viewMode === 'carousel' ? (
-                    <BanlistMarqueeCarousel
-                      cards={sectionCards}
-                      onCardClick={(card) => handleCardClick(card, sectionCards)}
-                    />
-                  ) : (
-                    <div className={styles.cardsGrid}>
-                      {sectionCards.length === 0 ? (
-                        <p className={styles.emptySection}>Sin cartas</p>
-                      ) : (
-                        sectionCards.map((card, index) => (
-                          <button
-                            key={`${card.name}-${index}`}
-                            type="button"
-                            className={styles.gridCard}
-                            onClick={() => handleCardClick(card, sectionCards)}
-                            aria-label={`Ver detalle de ${card.name}`}
-                          >
-                            {card.imageUrl ? (
-                              <img src={card.imageUrl} alt={card.name} />
-                            ) : (
-                              <div className={styles.placeholder}>Sin imagen</div>
+              <section
+                key={key}
+                className={`${styles.category} ${styles[panelClass as keyof typeof styles]} ${expanded ? '' : styles.categoryClosed}`}
+                aria-labelledby={`cat-${key}`}
+              >
+                <h2 className={styles.categoryHeading}>
+                  <button
+                    type="button"
+                    className={styles.categoryHeader}
+                    aria-expanded={expanded}
+                    onClick={() => setOpenCategory(openCategory === key ? null : key)}
+                  >
+                    <span className={styles.categorySwatch} aria-hidden="true" />
+                    <span id={`cat-${key}`} className={styles.categoryTitle}>{label}</span>
+                    <span className={styles.categoryCount}>{sectionCards.length}</span>
+                    <span className={styles.categoryHintInline}>{hint}</span>
+                  </button>
+                </h2>
+                <p className={styles.categoryHint}>{hint}</p>
+                {visibleCards.length === 0 ? (
+                  <p className={styles.emptySection}>{normalizedQuery ? 'Ninguna carta coincide.' : 'Sin cartas'}</p>
+                ) : (
+                  <ul className={styles.cardList}>
+                    {visibleCards.map((card, index) => {
+                      const previewKey = `${key}-${card.name}`;
+                      const isOpen = openPreview === previewKey;
+                      return (
+                        <li key={`${card.name}-${index}`} className={`${styles.cardRow} ${isOpen ? styles.cardRowOpen : ''}`}>
+                          <div className={styles.cardRowTop}>
+                            <button
+                              type="button"
+                              className={styles.cardButton}
+                              onClick={() => handleCardClick(card, sectionCards)}
+                              aria-label={`Ver la carta ${card.name}`}
+                            >
+                              <span className={styles.cardName}>{card.name}</span>
+                              <span className={styles.kind}>
+                                <CardTypeIcon type={typeOf(card)} className={styles.typeIcon} />
+                                {kindOf(card)}
+                              </span>
+                            </button>
+                            {card.imageUrl && (
+                              <button
+                                type="button"
+                                className={styles.eyeButton}
+                                aria-label={isOpen ? `Ocultar imagen de ${card.name}` : `Ver imagen de ${card.name}`}
+                                aria-pressed={isOpen}
+                                onClick={() => setOpenPreview(isOpen ? null : previewKey)}
+                              >
+                                <FaEye aria-hidden="true" />
+                              </button>
                             )}
-                            <span className={styles.gridCardName}>{card.name}</span>
-                          </button>
-                        ))
-                      )}
-                    </div>
-                  )}
-                </div>
+                            {changedBefore.has(card.name.toLowerCase()) && (
+                              <span className={styles.changedBadge}>Cambió · antes {changedBefore.get(card.name.toLowerCase())}</span>
+                            )}
+                          </div>
+                          {card.imageUrl && (
+                            <span className={styles.preview} aria-hidden="true">
+                              <img src={card.imageUrl} alt="" loading="lazy" />
+                              <span className={styles.previewLabel}>{label}</span>
+                            </span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </section>
             );
           })}
         </div>
       ) : null}
 
-      {showInfoPopup && (
-        <div className={styles.popupOverlay} onClick={() => setShowInfoPopup(false)}>
-          <div className={styles.popup} onClick={(e) => e.stopPropagation()}>
-            <div className={styles.popupHeader}>
-              <h3>Información de Banlist</h3>
-              <button onClick={() => setShowInfoPopup(false)}>×</button>
-            </div>
-            <div className={styles.popupContent}>
-              <p><strong>Para todos los formatos, no se pueden incluir en el mazo:</strong></p>
-              <ul>
-                <li>Las cartas de Aliado sin raza</li>
-                <li>Las cartas con "SP" en su nombre</li>
-              </ul>
-              <p> </p>
-              <p><strong>Agregando a lo de arriba, en Primer Bloque, no se pueden incluir en el mazo:</strong></p>
-              <ul>
-                <li>Las cartas con ★ en su nombre</li>
-              </ul>
-              <p> </p>
-              <p>Las imágenes usadas son referenciales y pueden o no corresponder a la última versión impresa de la carta.</p>
-              <p>Las restricciones en esta página aplican a cualquier versión de la carta.</p>
-            </div>
-          </div>
-        </div>
-      )}
+      <p className={styles.footNote}>Pasa el mouse sobre un nombre para ver la carta.</p>
 
       {showEditor && banlistData && (
         <BanlistEditorModal

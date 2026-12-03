@@ -1,0 +1,167 @@
+/* Lista de mazos del perfil */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0 4px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--cx-font-title);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--cx-text);
+}
+
+.count {
+  font-size: 13px;
+  color: var(--cx-muted-2);
+}
+
+.newButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 10px;
+  background: var(--cx-accent);
+  color: var(--cx-bg);
+  font: 700 15px var(--cx-font-body);
+  text-decoration: none;
+}
+
+.newButton:hover {
+  background: var(--cx-accent-text);
+  color: var(--cx-bg);
+}
+
+.filter {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.filterOption {
+  min-height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--cx-muted);
+  font: 600 14px var(--cx-font-body);
+  cursor: pointer;
+}
+
+.filterOn {
+  background: var(--cx-surface-3);
+  color: var(--cx-text);
+}
+
+.filterPb {
+  color: var(--cx-pb);
+}
+
+.filterFx {
+  color: var(--cx-fx);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.item {
+  border-left: 3px solid var(--cx-border-strong);
+  border-radius: 4px 10px 10px 4px;
+}
+
+.itemPb {
+  border-left-color: var(--cx-pb-border);
+}
+
+.itemFx {
+  border-left-color: var(--cx-fx-border);
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 0 10px 10px 0;
+  color: var(--cx-text);
+  text-decoration: none;
+}
+
+a.link:hover {
+  background: var(--cx-surface-2);
+  color: var(--cx-text);
+}
+
+.name {
+  font-weight: 600;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--cx-muted-2);
+}
+
+.chipPb,
+.chipFx {
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.chipPb {
+  background: var(--cx-pb-bg);
+  color: var(--cx-pb);
+}
+
+.chipFx {
+  background: var(--cx-fx-bg);
+  color: var(--cx-fx);
+}
+
+.private {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--cx-surface-2);
+  color: var(--cx-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.private svg {
+  width: 9px;
+  height: 9px;
+}
+
+.empty {
+  margin: 0;
+  padding: 12px 4px;
+  color: var(--cx-muted);
+  font-size: 14px;
+}

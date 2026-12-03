@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { fixtureAPI } from '../../services/fixtureAPI';
 import { tournamentAdminAPI } from '../../services/tournamentAdminService';
 import { orderedStandings, swissStatsOf } from '../../utils/finalPositions';
-import { raceComplete, type StepId } from './adminUtils';
+import { raceSides, raceValid, type StepId } from './adminUtils';
 import { ConfirmDialog, InfoTip } from './ui';
 import type { TournamentAdminState } from './useTournamentAdmin';
 import styles from '../TournamentAdminPage.module.css';
@@ -23,7 +23,7 @@ interface ArchiveTabProps {
 
 /** "Cerrar": checklist, final standings, archive; and clearing the active tournament. */
 export default function ArchiveTab({ admin, onGo }: ArchiveTabProps) {
-  const { fixture, rosterIds, savedRaces, steps, unsaved, busy, run } = admin;
+  const { fixture, rosterIds, savedRaces, savedForm, steps, unsaved, busy, run } = admin;
   const [pending, setPending] = useState<Pending>(null);
   const fixtureVersion = fixture.rounds.flatMap((round) => round.matches.map((match) => `${match.id}:${match.score1}-${match.score2}`)).join('|');
   const standings = useQuery({
@@ -34,14 +34,14 @@ export default function ArchiveTab({ admin, onGo }: ArchiveTabProps) {
 
   const matches = fixture.rounds.flatMap((round) => round.matches);
   const pendingMatches = matches.filter((match) => !match.completed).length;
-  const missingRaces = rosterIds.filter((id) => !raceComplete(savedRaces[id])).length;
+  const missingRaces = rosterIds.filter((id) => !raceValid(savedRaces[id], raceSides(savedForm?.format ?? 'PB'))).length;
   const roundsStep = steps.find((step) => step.id === 'rondas');
   const anyUnsaved = unsaved.torneo || unsaved.razas || unsaved.rondas || unsaved.marcadores;
 
   const checks: Array<{ ok: boolean; text: string; go?: StepId }> = [
     { ok: Boolean(roundsStep?.done), text: roundsStep?.done ? 'Rondas completas' : 'Faltan rondas por generar', go: 'rondas' },
     { ok: matches.length > 0 && pendingMatches === 0, text: pendingMatches === 0 ? 'Todos los marcadores cargados' : `${pendingMatches} ${pendingMatches === 1 ? 'partida' : 'partidas'} sin marcador`, go: 'marcadores' },
-    { ok: missingRaces === 0, text: missingRaces === 0 ? 'Razas registradas' : `${missingRaces} ${missingRaces === 1 ? 'jugador' : 'jugadores'} sin raza`, go: 'razas' },
+    { ok: missingRaces === 0, text: missingRaces === 0 ? 'Razas registradas' : `${missingRaces} ${missingRaces === 1 ? 'jugador' : 'jugadores'} sin raza o con raza de otro formato`, go: 'razas' },
     { ok: !anyUnsaved, text: anyUnsaved ? 'Hay cambios sin guardar' : 'Sin cambios pendientes' },
   ];
   const ready = checks.every((check) => check.ok);

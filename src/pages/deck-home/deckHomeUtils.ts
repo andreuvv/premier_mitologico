@@ -20,7 +20,7 @@ export const EDITION_LABELS: Record<string, string> = {
 export type Tab = 'myDecks' | 'explore';
 export type FormatFilter = 'all' | Format;
 export type SubformatFilter = 'all' | Subformat;
-export type ExploreSortBy = 'updated' | 'created';
+export type ExploreSortBy = 'updated' | 'created' | 'name';
 
 export const ALL_SUBFORMATS: { value: Subformat; label: string }[] = [
   { value: 'pb-edicion', label: 'Racial Edición' },
@@ -127,3 +127,24 @@ export function editionLabelForDeck(deck: Pick<UserDeck, 'subformat' | 'race'>):
 }
 
 export const formatLabelFor = (deck: Pick<UserDeck, 'format'>) => (deck.format === 'fx' ? 'Furia Extendido' : 'Primer Bloque');
+
+const SHORT_DATE = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/** "Creado 12 oct 2026", or "Modificado …" when it changed more than a minute after creation. */
+export function deckDateLine(createdAt?: string | null, updatedAt?: string | null): string {
+  const created = createdAt ? new Date(createdAt) : null;
+  const updated = updatedAt ? new Date(updatedAt) : null;
+  const fmt = (date: Date) => SHORT_DATE.format(date).replace(/\./g, '').replace(/ de /g, ' ');
+  if (created && updated && !Number.isNaN(created.getTime()) && !Number.isNaN(updated.getTime())
+    && updated.getTime() - created.getTime() > 60_000) {
+    return `Modificado ${fmt(updated)}`;
+  }
+  if (created && !Number.isNaN(created.getTime())) return `Creado ${fmt(created)}`;
+  return 'Sin fecha';
+}
+
+/** Newest first by date, or alphabetical by name. */
+export function sortDecks<T extends Pick<UserDeck, 'created_at' | 'updated_at' | 'name'>>(decks: T[], sortBy: ExploreSortBy): T[] {
+  if (sortBy === 'name') return [...decks].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  return sortDecksByDate(decks, sortBy);
+}

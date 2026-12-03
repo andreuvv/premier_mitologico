@@ -1,0 +1,359 @@
+.wrapper {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.profileCard {
+  flex: 1 1 320px;
+  min-width: 0;
+  padding: 32px;
+  border-radius: 20px;
+  background: var(--cx-surface);
+  border: 1px solid var(--cx-border);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.avatar {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  background: var(--cx-accent-bg);
+  border: 2px solid var(--cx-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  object-fit: cover;
+  font-family: var(--cx-font-title);
+  font-weight: 700;
+  font-size: 38px;
+  color: var(--cx-accent-text);
+}
+
+.identityText {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--cx-font-title);
+  font-weight: 700;
+  font-size: 38px;
+  line-height: 1.05;
+  color: var(--cx-text);
+  overflow-wrap: anywhere;
+}
+
+.record {
+  margin: 4px 0 0;
+  color: var(--cx-muted);
+  font-size: 14px;
+}
+
+.profileLink {
+  order: 3;
+  flex-basis: 100%;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid #4a4339;
+  color: var(--cx-text);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.profileLink:hover {
+  border-color: var(--cx-accent);
+  color: var(--cx-text);
+}
+
+.trophies {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.trophy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--cx-surface-2);
+  font-weight: 700;
+  color: var(--cx-text);
+}
+
+.trophy:first-child:not(.trophyEmpty) {
+  background: var(--cx-accent-bg);
+}
+
+.trophyEmpty {
+  color: var(--cx-muted-2);
+}
+
+.trophyDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+}
+
+.gold {
+  background: var(--cx-accent);
+}
+
+.silver {
+  background: #c9c2b8;
+}
+
+.bronze {
+  background: #b87a4b;
+}
+
+.side {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (min-width: 1280px) {
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--cx-surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 3px solid transparent;
+}
+
+.tilePb {
+  border-top-color: var(--cx-pb-border);
+}
+
+.tileFx {
+  border-top-color: var(--cx-fx-border);
+}
+
+.tileLabel {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cx-muted-2);
+}
+
+.tilePb .tileLabel {
+  color: var(--cx-pb);
+}
+
+.tileFx .tileLabel {
+  color: var(--cx-fx);
+}
+
+.tileValue {
+  font-family: var(--cx-font-title);
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--cx-text);
+  overflow-wrap: anywhere;
+}
+
+.tileSub {
+  font-size: 13px;
+  color: var(--cx-muted);
+}
+
+.chartCard {
+  flex: 1;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--cx-surface);
+  border: 1px solid var(--cx-border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.chartHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.chartTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cx-muted-2);
+}
+
+.chartHint {
+  font-size: 13px;
+  color: var(--cx-muted-2);
+}
+
+.chart {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.bar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.barValue {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cx-text);
+}
+
+.barTrack {
+  width: 100%;
+  max-width: 44px;
+  height: 120px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.barFill {
+  display: block;
+  width: 100%;
+  border-radius: 8px 8px 4px 4px;
+  background: #6e5a3a;
+}
+
+.barFirst {
+  background: var(--cx-accent);
+}
+
+.barLabel {
+  font-size: 12px;
+  color: var(--cx-muted-2);
+}
+
+@media (max-width: 860px) {
+  .wrapper {
+    gap: 16px;
+  }
+
+  .profileCard {
+    padding: 20px;
+  }
+
+  .avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    font-size: 32px;
+  }
+
+  .name {
+    font-size: 30px;
+  }
+
+  .profileLink {
+    width: 100%;
+  }
+
+  .tiles {
+    gap: 10px;
+  }
+
+  .tile {
+    padding: 14px;
+  }
+
+  .tileValue {
+    font-size: 22px;
+  }
+
+  .chartCard {
+    padding: 16px;
+  }
+
+  .chart {
+    gap: 8px;
+  }
+
+  .barTrack {
+    height: 96px;
+  }
+}
+
+/* Propuesta: tarjeta de perfil a todo el ancho, luego 4 indicadores y el gráfico */
+.wrapper {
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profileCard {
+  flex: none;
+  gap: 18px;
+}
+
+.profileLink {
+  align-self: flex-start;
+}
+
+.side {
+  flex: none;
+}
+
+@media (min-width: 700px) {
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .profileLink {
+    align-self: stretch;
+  }
+}

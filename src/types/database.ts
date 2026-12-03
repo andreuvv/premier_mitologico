@@ -427,6 +427,60 @@ export type Database = {
           },
         ]
       }
+      card_overrides: {
+        Row: {
+          card_id: number
+          data: Json
+          format: string
+          hidden: boolean
+          is_new: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          card_id: number
+          data?: Json
+          format: string
+          hidden?: boolean
+          is_new?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          card_id?: number
+          data?: Json
+          format?: string
+          hidden?: boolean
+          is_new?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      card_rework_overrides: {
+        Row: {
+          card_id: number
+          format: string
+          is_rework: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          card_id: number
+          format: string
+          is_rework: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          card_id?: number
+          format?: string
+          is_rework?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       format_documents: {
         Row: {
           content: string

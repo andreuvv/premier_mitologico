@@ -12,6 +12,8 @@ interface CardActionsMenuProps {
   onToggleWishlist?: () => void;
   onAddToFolder?: () => void;
   onRemoveFromFolder?: () => void;
+  /** Admin only: open the card editor. */
+  onEditCard?: () => void;
 }
 
 interface MenuItem {
@@ -30,6 +32,7 @@ export default function CardActionsMenu({
   onToggleWishlist,
   onAddToFolder,
   onRemoveFromFolder,
+  onEditCard,
 }: CardActionsMenuProps) {
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
@@ -102,6 +105,10 @@ export default function CardActionsMenu({
     });
   } else if (!isOwned && onAddToFolder) {
     items.push({ key: 'folder', label: 'Agregar a Carpeta', onClick: onAddToFolder });
+  }
+
+  if (onEditCard) {
+    items.push({ key: 'edit', label: 'Editar carta', onClick: onEditCard });
   }
 
   if (items.length === 0) return null;

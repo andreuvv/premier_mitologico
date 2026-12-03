@@ -1,166 +1,160 @@
-import { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { CollectionFormat, CollectionCard, CollectionCatalog } from '../types/collection';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { FaArrowLeft, FaArrowRight, FaLink, FaPen } from 'react-icons/fa';
+import { CollectionFormat, type CollectionCard } from '../types/collection';
 import { loadCollectionCards } from '../services/collectionService';
-import styles from './CardDetailPage.module.css';
+import CardDetailContent from '../components/card-detail/CardDetailContent';
+import CardCollectionActions from '../components/card-detail/CardCollectionActions';
+import CardEditorDialog, { type CardEditResult } from '../components/card-editor/CardEditorDialog';
+import { useIsAdmin } from '../hooks/useIsAdmin';
+import styles from '../components/card-detail/CardDetail.module.css';
 
-function stripHtml(value: string | undefined): string {
-  if (!value) return '';
-  return value.replace(/<[^>]*>/g, '').trim();
+interface Loaded {
+  key: string;
+  cards: CollectionCard[];
+  error: boolean;
 }
 
+const cardPath = (format: CollectionFormat, card: CollectionCard) => `/coleccion/carta/${format}/${card.id}/${card.slug}`;
+
 export default function CardDetailPage() {
-  const { format, id } = useParams<{ format: string; id: string }>();
+  const { format: formatParam, id, slug: slugParam } = useParams<{ format: string; id: string; slug: string }>();
+  const format = formatParam === CollectionFormat.FURIA_EXTENDIDO ? CollectionFormat.FURIA_EXTENDIDO : CollectionFormat.PRIMER_BLOQUE;
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
-  const [card, setCard] = useState<CollectionCard | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    if (!format || !id) {
-      setNotFound(true);
-      setLoading(false);
-      return;
-    }
-
-    const collectionFormat =
-      format === CollectionFormat.PRIMER_BLOQUE
-        ? CollectionFormat.PRIMER_BLOQUE
-        : CollectionFormat.FURIA_EXTENDIDO;
-
-    loadCollectionCards(collectionFormat)
-      .then((data: CollectionCatalog) => {
-        const found = data.data.CardCatalog.cards.find(c => c.id === Number(id));
-        if (found) {
-          setCard(found);
-        } else {
-          setNotFound(true);
-        }
-        setLoading(false);
+    let cancelled = false;
+    loadCollectionCards(format)
+      .then((data) => {
+        if (!cancelled) setLoaded({ key: format, cards: data.data.CardCatalog.cards, error: false });
       })
       .catch(() => {
-        setNotFound(true);
-        setLoading(false);
+        if (!cancelled) setLoaded({ key: format, cards: [], error: true });
       });
-  }, [format, id]);
+    return () => {
+      cancelled = true;
+    };
+  }, [format]);
 
-  const handleBack = () => {
-    if (window.history.length > 1) {
-      navigate(-1);
-    } else {
-      navigate('/coleccion');
-    }
+  const formatLabel = format === CollectionFormat.PRIMER_BLOQUE ? 'Primer Bloque' : 'Furia Extendido';
+  const listPath = `/coleccion?format=${format}`;
+
+  if (!loaded || loaded.key !== format) {
+    return <div className={styles.state}>Cargando carta…</div>;
+  }
+
+  const index = loaded.cards.findIndex((item) => item.id === Number(id));
+  const card = index >= 0 ? loaded.cards[index] : null;
+
+  if (!card) {
+    return (
+      <div className={styles.state}>
+        <p>No encontramos esa carta.</p>
+        <Link to={listPath} className={styles.textLink}>Volver a Cartas</Link>
+      </div>
+    );
+  }
+
+  const prev = index > 0 ? loaded.cards[index - 1] : null;
+  const next = index < loaded.cards.length - 1 ? loaded.cards[index + 1] : null;
+  const hasRework = card.isRework || card.isReworked;
+
+  const copyLink = () => {
+    navigator.clipboard?.writeText(window.location.href).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    }).catch(() => undefined);
   };
 
-  if (loading) {
-    return (
-      <div className={styles.container}>
-        <div className={styles.loading}>Cargando carta...</div>
-      </div>
-    );
-  }
-
-  if (notFound || !card) {
-    return (
-      <div className={styles.container}>
-        <div className={styles.notFound}>
-          <p>Carta no encontrada.</p>
-          <Link to="/coleccion" className={styles.backLink}>← Volver a la colección</Link>
-        </div>
-      </div>
-    );
-  }
-
-  const cardType = card.type?.toUpperCase();
-  const isAliado = cardType === 'ALIADO';
-  const isOro = cardType === 'ORO';
-  const effectText = stripHtml(card.effect);
-  const flavorText = stripHtml(card.flavor);
-  const productName = card.product?.productName ?? card.edition?.name;
+  const links = (
+    <div className={styles.linkRow}>
+      <button type="button" className={styles.button} onClick={copyLink}>
+        <FaLink aria-hidden="true" /> {copied ? 'Enlace copiado' : 'Copiar enlace'}
+      </button>
+      {isAdmin && (
+        <button type="button" className={styles.button} onClick={() => setEditing(true)}>
+          <FaPen aria-hidden="true" /> Editar carta
+        </button>
+      )}
+      {hasRework && (
+        <Link to={`/reworks?q=${encodeURIComponent(card.name)}`} className={styles.textLink}>
+          Ver en Reworks <FaArrowRight aria-hidden="true" />
+        </Link>
+      )}
+    </div>
+  );
 
   return (
-    <div className={styles.container}>
-      <div className={styles.topBar}>
-        <button className={styles.backButton} onClick={handleBack}>
-          ← Volver
-        </button>
+    <main className={styles.page}>
+      <div className={styles.topRow}>
+        <nav aria-label="Ruta" className={styles.crumbs}>
+          <Link to={listPath}>Cartas</Link>
+          <span className={styles.crumbSep} aria-hidden="true">›</span>
+          <Link to={listPath}>{formatLabel}</Link>
+          <span className={styles.crumbSep} aria-hidden="true">›</span>
+          <span className={styles.crumbCurrent} aria-current="page">{card.name}</span>
+        </nav>
+        <div className={styles.pager}>
+          {prev && (
+            <Link to={cardPath(format, prev)} className={styles.button} aria-label={`Carta anterior: ${prev.name}`}>
+              <FaArrowLeft aria-hidden="true" /> Anterior
+            </Link>
+          )}
+          {next && (
+            <Link to={cardPath(format, next)} className={styles.button} aria-label={`Carta siguiente: ${next.name}`}>
+              Siguiente <FaArrowRight aria-hidden="true" />
+            </Link>
+          )}
+        </div>
       </div>
 
-      <div className={styles.body}>
-        <div className={styles.imageWrapper}>
+      <Link to={listPath} className={styles.backLink}>
+        <FaArrowLeft aria-hidden="true" /> Cartas
+      </Link>
+
+      <div className={styles.layout}>
+        <div className={styles.media}>
           {card.imageUrl ? (
-            <img src={card.imageUrl} alt={card.name} className={styles.cardImage} />
+            <img src={card.imageUrl} alt={card.name} className={styles.image} />
           ) : (
-            <div className={styles.placeholder}>Sin imagen</div>
+            <div className={`${styles.image} ${styles.imagePlaceholder}`}>Sin imagen</div>
           )}
+          {links}
         </div>
-
-        <div className={styles.info}>
-          <h1 className={styles.cardName}>{card.name}</h1>
-
-          {!isOro && (
-            <div className={styles.statsRow}>
-              {isAliado && (
-                <div className={styles.stat}>
-                  <span className={styles.statIcon}>⚔️</span>
-                  <div>
-                    <div className={styles.statValue}>{card.attack}</div>
-                    <div className={styles.statLabel}>Ataque</div>
-                  </div>
-                </div>
-              )}
-              <div className={styles.stat}>
-                <span className={styles.statIcon}>🪙</span>
-                <div>
-                  <div className={styles.statValue}>{card.cost}</div>
-                  <div className={styles.statLabel}>Costo</div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {card.type && (
-            <div className={styles.type}>{card.type}</div>
-          )}
-
-          {isAliado && card.race && card.race.length > 0 && (
-            <div className={styles.raceBadges}>
-              {card.race.map(r => (
-                <span key={r} className={styles.raceBadge}>{r}</span>
-              ))}
-            </div>
-          )}
-
-          {effectText && (
-            <div className={styles.effect}>
-              <p>{effectText}</p>
-            </div>
-          )}
-
-          {flavorText && (
-            <div className={styles.flavor}>
-              <p>{flavorText}</p>
-            </div>
-          )}
-
-          <div className={styles.meta}>
-            <div className={styles.metaItem}>
-              <span className={styles.metaLabel}>Código:</span>
-              <span>{card.collectorCode}</span>
-            </div>
-            {productName && (
-              <div className={styles.metaItem}>
-                <span className={styles.metaLabel}>Producto:</span>
-                <span>{productName}</span>
-              </div>
-            )}
-            <div className={styles.metaItem}>
-              <span className={styles.metaLabel}>Artista:</span>
-              <span>{card.artist}</span>
-            </div>
-          </div>
+        <div>
+          <CardDetailContent
+            card={card}
+            format={format === CollectionFormat.PRIMER_BLOQUE ? 'pb' : 'fx'}
+            actions={<CardCollectionActions card={card} format={format} />}
+          />
+          <div className={styles.mobileOnly} style={{ marginTop: 18 }}>{links}</div>
         </div>
       </div>
-    </div>
+
+      {editing && (
+        <CardEditorDialog
+          format={format}
+          formatName={formatLabel}
+          card={card}
+          cards={loaded.cards}
+          onClose={() => setEditing(false)}
+          onDone={(edited, result: CardEditResult) => {
+            setEditing(false);
+            if (result === 'hidden') {
+              navigate(listPath);
+              return;
+            }
+            loadCollectionCards(format).then((data) => {
+              setLoaded({ key: format, cards: [...data.data.CardCatalog.cards], error: false });
+              if (edited.slug !== slugParam) navigate(cardPath(format, edited), { replace: true });
+            });
+          }}
+        />
+      )}
+    </main>
   );
 }

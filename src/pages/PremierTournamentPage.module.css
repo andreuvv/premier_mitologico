@@ -3,9 +3,9 @@
   position: relative;
   margin-bottom: 2rem;
   padding: 1.5rem;
-  background: linear-gradient(135deg, rgba(45, 120, 140, 0.1) 0%, rgba(126, 164, 112, 0.1) 100%);
+  background: linear-gradient(135deg, rgba(45, 120, 140, 0.1) 0%, rgba(214, 156, 65, 0.1) 100%);
   border-radius: 8px;
-  border-left: 4px solid var(--petrol-blue);
+  border-left: 4px solid var(--cx-border-strong);
   text-align: center;
 }
 
@@ -168,7 +168,7 @@
 }
 
 .menuItem.active {
-  background-color: var(--petrol-blue);
+  background-color: var(--cx-surface-3);
   color: white;
   font-weight: 700;
 }
@@ -263,7 +263,7 @@
   text-align: center;
   font-weight: 700;
   color: var(--beige);
-  border-bottom: 2px solid var(--petrol-blue);
+  border-bottom: 2px solid var(--cx-border-strong);
 }
 
 .matchTable td {
@@ -392,6 +392,7 @@
   background: var(--dark-brown);
   color: var(--beige);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  border: 1px solid var(--cx-border);
 }
 
 .reportTitle {
@@ -535,6 +536,7 @@
   background: var(--dark-brown);
   border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--cx-border);
 }
 
 .standingsTable {
@@ -543,17 +545,18 @@
 }
 
 .standingsTable thead {
-  background: linear-gradient(135deg, var(--petrol-blue) 0%, var(--sage-green) 100%);
+  background: var(--cx-surface-2);
   color: var(--beige);
 }
 
 .standingsTable th {
-  padding: 1rem 0.5rem;
+  padding: 10px 6px;
   text-align: center;
-  font-weight: 600;
-  font-size: 0.9rem;
+  font-weight: 700;
+  font-size: 0.7rem;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.04em;
+  color: var(--cx-muted-2);
   cursor: help;
   position: relative;
 }
@@ -592,12 +595,12 @@
 }
 
 .standingsTable tbody tr {
-  border-bottom: 1px solid #4a4a4a;
+  border-top: 1px solid var(--cx-border);
   transition: background-color 0.2s ease;
 }
 
 .standingsTable tbody tr:hover {
-  background-color: #3a3a3a;
+  background-color: var(--cx-surface-2);
 }
 
 .standingsTable tbody tr.topThree {
@@ -609,27 +612,27 @@
 }
 
 .standingsTable tbody tr.pos1 td {
-  background-color: rgba(212, 175, 55, 0.3);
+  background-color: rgba(212, 175, 55, 0.13);
 }
 
 .standingsTable tbody tr.pos1:hover td {
-  background-color: rgba(212, 175, 55, 0.4);
+  background-color: rgba(212, 175, 55, 0.2);
 }
 
 .standingsTable tbody tr.pos2 td {
-  background-color: rgba(192, 192, 192, 0.28);
+  background-color: rgba(192, 192, 192, 0.13);
 }
 
 .standingsTable tbody tr.pos2:hover td {
-  background-color: rgba(192, 192, 192, 0.38);
+  background-color: rgba(192, 192, 192, 0.2);
 }
 
 .standingsTable tbody tr.pos3 td {
-  background-color: rgba(205, 127, 50, 0.28);
+  background-color: rgba(205, 127, 50, 0.13);
 }
 
 .standingsTable tbody tr.pos3:hover td {
-  background-color: rgba(205, 127, 50, 0.38);
+  background-color: rgba(205, 127, 50, 0.2);
 }
 
 .standingsTable tbody tr.pos4 td {
@@ -666,13 +669,13 @@
 }
 
 .winsColumn {
-  background-color: #3a3a3a;
+  background-color: var(--cx-surface-2);
   color: var(--sage-green) !important;
   font-weight: 600;
 }
 
 .tiesColumn {
-  background-color: #3a3a3a;
+  background-color: var(--cx-surface-2);
   color: var(--ocher) !important;
   font-weight: 600;
 }
@@ -689,7 +692,7 @@
 }
 
 .lossesColumn {
-  background-color: #3a3a3a;
+  background-color: var(--cx-surface-2);
   color: var(--brick-red) !important;
   font-weight: 600;
 }
@@ -740,7 +743,7 @@
 }
 
 .pointsColumn {
-  background-color: #3a3a3a;
+  background-color: var(--cx-surface-2);
   font-weight: 700;
   font-size: 1.05rem;
   color: var(--ocher);
@@ -897,7 +900,7 @@
 }
 
 .matrixTable thead {
-  background: linear-gradient(135deg, var(--petrol-blue) 0%, var(--sage-green) 100%);
+  background: var(--cx-surface-2);
   color: var(--beige);
 }
 
@@ -928,7 +931,7 @@
 }
 
 .matrixTable tbody tr:hover {
-  background-color: #3a3a3a;
+  background-color: var(--cx-surface-2);
 }
 
 .matrixRowHeaderCell {
@@ -958,18 +961,18 @@
 }
 
 .matrixDiagonalCell {
-  background-color: rgba(126, 164, 112, 0.15);
+  background-color: rgba(214, 156, 65, 0.15);
   color: var(--sage-green);
 }
 
 .matrixWin {
-  background-color: rgba(126, 164, 112, 0.3);
+  background-color: rgba(214, 156, 65, 0.3);
   color: #90EE90;
   font-weight: 700;
 }
 
 .matrixTie {
-  background-color: rgba(212, 175, 55, 0.3);
+  background-color: rgba(212, 175, 55, 0.13);
   color: var(--ocher);
   font-weight: 700;
 }
@@ -981,7 +984,7 @@
 }
 
 .matrixPointsCell {
-  background-color: #3a3a3a;
+  background-color: var(--cx-surface-2);
   font-weight: 700;
   font-size: 1.05rem;
   color: var(--ocher);
@@ -1088,7 +1091,7 @@
     height: 44px;
     border: none;
     background-color: var(--sage-green);
-    color: var(--beige);
+    color: var(--cx-bg);
     font-size: 1.5rem;
     border-radius: 8px;
     cursor: pointer;
@@ -1472,6 +1475,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  border: 1px solid var(--cx-border);
 }
 
 .roundCard h3 {
@@ -1684,12 +1688,12 @@
 }
 
 .buttonStop {
-  border-color: var(--petrol-blue);
+  border-color: var(--cx-border-strong);
   color: var(--petrol-blue);
 }
 
 .buttonStop:hover:not(:disabled) {
-  background: var(--petrol-blue);
+  background: var(--cx-surface-3);
   color: var(--dark-bg);
 }
 
@@ -1923,5 +1927,209 @@
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+}
+
+/* Tabla final como tarjetas cuando no cabe (sin scroll horizontal) */
+@media (max-width: 1000px) {
+  .tableContainer {
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .standingsTable thead {
+    display: none;
+  }
+
+  .standingsTable,
+  .standingsTable tbody {
+    display: block;
+  }
+
+  .standingsTable tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .standingsTable tbody tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid var(--cx-border);
+    border-radius: 14px;
+    background: var(--cx-surface);
+  }
+
+  .standingsTable tbody tr.topThree {
+    border-color: var(--cx-border-strong);
+  }
+
+  .standingsTable td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--cx-surface-2);
+    text-align: left;
+    font-size: 0.85rem;
+    min-width: 0;
+  }
+
+  .standingsTable td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--cx-muted-2);
+    overflow-wrap: anywhere;
+  }
+
+  .standingsTable td.recordCell {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+
+  .standingsTable td.recordCell::before {
+    flex-basis: 100%;
+  }
+
+  .standingsTable td.posColumn,
+  .standingsTable td.nameColumn {
+    background: transparent;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .standingsTable td.nameColumn {
+    grid-column: span 3;
+  }
+}
+
+/* Report dialog — "Reportar resultado" sheet from the proposal */
+.reportBackdrop {
+  padding: 0;
+  background: rgba(10, 9, 8, 0.72);
+}
+
+.reportDialog {
+  position: relative;
+  width: min(440px, 100%);
+  box-sizing: border-box;
+  padding: 28px 20px 20px;
+  border-radius: 22px 22px 0 0;
+  background: var(--cx-surface);
+  border: 1px solid var(--cx-border-strong);
+  border-bottom: 0;
+}
+
+.reportDialog::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--cx-border-strong);
+  transform: translateX(-50%);
+}
+
+.reportTitle {
+  font-family: var(--cx-font-title);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.reportSubtitle {
+  margin: 4px 0 16px;
+  font-size: 14px;
+  color: var(--cx-muted-2);
+  opacity: 1;
+}
+
+.reportName {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.reportPick,
+.reportPickOn {
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--cx-border-strong);
+  border-radius: 12px;
+  background: var(--cx-bg);
+  color: var(--cx-text);
+  font: 700 20px var(--cx-font-body);
+}
+
+.reportPickOn {
+  border-color: var(--cx-accent);
+  background: var(--cx-accent);
+  color: var(--cx-bg);
+}
+
+.reportSummary {
+  margin: 14px 0 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--cx-surface-3);
+  color: var(--cx-accent-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.reportSummaryMuted {
+  color: var(--cx-muted);
+  opacity: 1;
+  font-weight: 500;
+}
+
+.reportActions {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.reportActions .reportButton,
+.reportActions .reportCancel {
+  min-height: 52px;
+  border-radius: 12px;
+  font: 700 16px var(--cx-font-body);
+}
+
+.reportActions .reportButton {
+  background: var(--cx-accent);
+  color: var(--cx-bg);
+}
+
+.reportActions .reportCancel {
+  background: transparent;
+  border: 1px solid #4a4339;
+  color: var(--cx-text);
+}
+
+@media (min-width: 700px) {
+  .reportBackdrop {
+    padding: 16px;
+  }
+
+  .reportDialog {
+    border-radius: 20px;
+    border-bottom: 1px solid var(--cx-border-strong);
+  }
+
+  .reportDialog::before {
+    display: none;
   }
 }

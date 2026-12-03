@@ -65,3 +65,36 @@ npm run dev   # revisar Collection / DeckBuilder cargando desde Bunny
 
 Verifica: `total` == cantidad de cartas, sin ids duplicados, sin URLs
 `cdn.mazos.cl` restantes, todas con `type`.
+
+## 4. Consolidar las ediciones hechas en la web
+
+Desde la web, el admin puede editar, crear y ocultar cartas (Cartas) y marcar
+reworks (Reworks). Esos cambios se guardan en Supabase (`card_overrides` y
+`card_rework_overrides`) y la web los aplica sobre el catálogo al cargarlo.
+Este script los escribe en `cartas_<format>.json`:
+
+```bash
+node scripts/consolidate-card-edits.mjs pb --dry            # cartas_pb.preview.json para revisar
+node scripts/consolidate-card-edits.mjs pb                  # actualiza cartas_pb.json
+node scripts/consolidate-card-edits.mjs pb --upload --clear # además sube al bucket y vacía las ediciones
+```
+
+- Corrélo **antes** de `merge-cards.mjs` y de subir el JSON, así las ediciones de la web
+  quedan en el archivo y no dependen solo de Supabase.
+- `--upload` sube el JSON al bucket `card-catalogs`; `--clear` (solo junto con `--upload`)
+  borra de Supabase las ediciones ya incluidas. Una edición que cambió mientras corría el
+  script no se borra. Ambos necesitan `SUPABASE_SERVICE_ROLE_KEY` en `scripts/.env`.
+- `--from-bucket` parte del JSON del bucket en vez del archivo local.
+- Las cartas **ocultas** quedan en Supabase (se pueden volver a mostrar desde la web);
+  con `--drop-hidden` se quitan del JSON y su fila se borra con `--clear`.
+- **Desde la web:** en Cartas (admin), «Guardar en el catálogo» hace lo mismo que
+  `--upload --clear` sobre el JSON del bucket (guarda antes una copia en `backups/`).
+  Después trae ese archivo al repo con:
+
+  ```bash
+  node scripts/consolidate-card-edits.mjs pb --pull   # copia cartas_pb.json del bucket al archivo local
+  ```
+
+  Hazlo antes de `merge-cards.mjs`, o al subir tu archivo local borrarías lo guardado desde la web.
+- Las cartas creadas en la web mantienen su id (900000001 en adelante): las carpetas y
+  mazos de los usuarios guardan ese id, así que no se renumeran.

@@ -18,6 +18,8 @@ export const toSimpleCards = (cards: CollectionCard[]): SimpleCard[] =>
     flavor: card.flavor,
     artist: card.artist,
     productName: card.product?.productName ?? card.edition?.name,
+    race: card.race,
+    frequency: card.frequency,
   }));
 
 export { getSubformatLabel } from '../../utils/deckSubformatLabel';
@@ -28,5 +30,5 @@ export const getFormatLabel = (format: CollectionFormat) =>
 export const getSectionLabel = (section: CardSection) => {
   if (section === 'collection') return 'Colección';
   if (section === 'favorites') return 'Favoritos';
-  return 'Lista de Deseados';
+  return 'Deseados';
 };

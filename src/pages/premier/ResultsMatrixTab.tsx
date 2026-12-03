@@ -1,5 +1,5 @@
 import type { APIFixtureResponse, APIStanding } from '../../services/fixtureAPI';
-import styles from '../PremierTournamentPage.module.css';
+import styles from './LiveTournament.module.css';
 import { matrixResult, type MatrixOutcome } from './premierUtils';
 
 interface ResultsMatrixTabProps {
@@ -10,61 +10,75 @@ interface ResultsMatrixTabProps {
 }
 
 const outcomeClass: Record<Exclude<MatrixOutcome, null>, string> = {
-  win: styles.matrixWin,
-  lose: styles.matrixLose,
-  tie: styles.matrixTie,
+  win: styles.cellWin,
+  lose: styles.cellLose,
+  tie: styles.cellTie,
 };
 
+/**
+ * Who played whom. Rows and columns follow the table order; columns use the
+ * position number so the grid fits a phone without scrolling sideways.
+ */
 export default function ResultsMatrixTab({ fixtureData, standings, loading, error }: ResultsMatrixTabProps) {
-  if (loading) return <div className={styles.loading}>Cargando matriz...</div>;
-  if (error) return <div className={styles.error}>{error}</div>;
+  if (loading) return <div className={styles.state}>Cargando matriz…</div>;
+  if (error) return <div className={styles.stateError}>{error}</div>;
   if (!fixtureData || fixtureData.rounds.length === 0 || standings.length === 0) {
-    return <div className={styles.empty}>No hay datos disponibles para la matriz.</div>;
+    return <div className={styles.state}>No hay datos disponibles para la matriz.</div>;
   }
 
   return (
-    <div className={styles.standingsWrapper}>
-      <h1 className={styles.title}>Matriz de Resultados</h1>
-      <div className={styles.matrixTableContainer}>
-        <table className={styles.matrixTable}>
-          <thead>
-            <tr>
-              <th className={styles.matrixHeaderCell}>Jugador</th>
-              {standings.map((player) => (
-                <th key={player.id} className={styles.matrixHeaderCell}>
-                  <span className={styles.matrixPlayerNameRotated}>
-                    {player.name.split(' ')[0]}
-                  </span>
-                </th>
-              ))}
-              <th className={styles.matrixHeaderCell}>Pts</th>
-            </tr>
-          </thead>
-          <tbody>
-            {standings.map((rowPlayer) => (
-              <tr key={rowPlayer.id}>
-                <td className={styles.matrixRowHeaderCell}>{rowPlayer.name}</td>
-                {standings.map((colPlayer) => {
-                  const isDiagonal = rowPlayer.id === colPlayer.id;
-                  const result = isDiagonal ? { text: '-', outcome: null } : matrixResult(fixtureData, rowPlayer.id, colPlayer.id);
-                  const resultClass = isDiagonal
-                    ? styles.matrixDiagonalCell
-                    : result.outcome ? outcomeClass[result.outcome] : '';
-                  return (
-                    <td
-                      key={`${rowPlayer.id}-${colPlayer.id}`}
-                      className={`${styles.matrixDataCell} ${resultClass}`}
-                    >
-                      <span className={styles.matrixScoreText}>{result.text}</span>
-                    </td>
-                  );
-                })}
-                <td className={styles.matrixPointsCell}>{rowPlayer.points}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <>
+      <div className={styles.panelHead}>
+        <h2>Matriz de resultados</h2>
+        <span>Partidas de la fila contra la columna</span>
       </div>
-    </div>
+      <table className={styles.matrix}>
+        <thead>
+          <tr>
+            <th scope="col" className={styles.matrixName}>Jugador</th>
+            {standings.map((player, index) => (
+              <th key={player.id} scope="col" title={player.name}>
+                {index + 1}
+              </th>
+            ))}
+            <th scope="col" className={styles.matrixPts}>Pts</th>
+          </tr>
+        </thead>
+        <tbody>
+          {standings.map((rowPlayer, rowIndex) => (
+            <tr key={rowPlayer.id}>
+              <th scope="row" className={styles.matrixName}>
+                <span className={styles.matrixPos}>{rowIndex + 1}</span>
+                <span className={styles.matrixPlayer}>{rowPlayer.name}</span>
+              </th>
+              {standings.map((colPlayer) => {
+                if (rowPlayer.id === colPlayer.id) {
+                  return <td key={colPlayer.id} className={styles.cellSelf} aria-label="Mismo jugador" />;
+                }
+                const result = matrixResult(fixtureData, rowPlayer.id, colPlayer.id);
+                const played = result.text !== '-';
+                const pending = played && result.outcome === null;
+                return (
+                  <td
+                    key={colPlayer.id}
+                    className={result.outcome ? outcomeClass[result.outcome] : pending ? styles.cellPending : undefined}
+                    title={played ? `${rowPlayer.name} contra ${colPlayer.name}: ${pending ? 'por jugar' : result.text}` : undefined}
+                  >
+                    {pending ? 'vs' : played ? result.text : ''}
+                  </td>
+                );
+              })}
+              <td className={styles.matrixPts}>{rowPlayer.points}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className={styles.matrixLegend}>
+        <span><span className={`${styles.legendSwatch} ${styles.cellWin}`} aria-hidden="true" />Ganó</span>
+        <span><span className={`${styles.legendSwatch} ${styles.cellTie}`} aria-hidden="true" />Empate</span>
+        <span><span className={`${styles.legendSwatch} ${styles.cellLose}`} aria-hidden="true" />Perdió</span>
+        <span><span className={`${styles.legendSwatch} ${styles.cellPending}`} aria-hidden="true" />Por jugar</span>
+      </p>
+    </>
   );
 }

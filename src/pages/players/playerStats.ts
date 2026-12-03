@@ -23,6 +23,8 @@ export interface PlayerTournamentData {
     race_libre?: string | null;
     race_edition_vcr?: string | null;
   };
+  /** Players in the final table. */
+  playerCount?: number;
   // Actual match data by format from backend
   pbWins?: number;
   pbTies?: number;
@@ -86,6 +88,7 @@ export function toPlayerTournamentData(items: PlayerHistoryItem[]): PlayerTourna
     bfWins: item.bf_wins,
     bfTies: item.bf_ties,
     bfMatches: item.bf_matches,
+    playerCount: item.player_count,
   }));
 
   return tournamentData.sort((a, b) => {

@@ -4,7 +4,7 @@
   right: 2rem;
   width: 50px;
   height: 50px;
-  background-color: var(--petrol-blue);
+  background-color: var(--cx-surface-3);
   color: var(--beige);
   border: none;
   border-radius: 50%;
@@ -22,6 +22,7 @@
   background-color: var(--sage-green);
   transform: translateY(-4px);
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+  color: var(--cx-bg);
 }
 
 .scrollToTop:active {

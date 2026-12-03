@@ -8,6 +8,8 @@ export type InfoDocumentResult = {
   content: string;
   source: 'remote' | 'fallback';
   error: boolean;
+  /** When the remote document was last saved. */
+  updatedAt?: string | null;
 };
 
 export const infoDocumentSlug = (
@@ -33,7 +35,7 @@ export const getInfoDocument = async (
   try {
     const { data, error } = await supabase
       .from('info_documents')
-      .select('content')
+      .select('content, updated_at')
       .eq('slug', slug)
       .maybeSingle();
 
@@ -43,6 +45,7 @@ export const getInfoDocument = async (
 
     return {
       content: data.content ?? '',
+      updatedAt: data.updated_at ?? null,
       source: 'remote',
       error: false,
     };

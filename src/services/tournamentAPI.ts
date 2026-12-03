@@ -136,6 +136,8 @@ export interface PlayerHistoryItem {
   bf_wins: number;
   bf_ties: number;
   bf_matches: number;
+  /** Players in that tournament's final table. */
+  player_count: number;
 }
 
 function emptyRaces(): TournamentRacesResponse {
@@ -364,6 +366,7 @@ export const tournamentAPI = {
 function historyItem(
   standing: StandingRow,
   catalog: {
+    standings: StandingRow[];
     tournaments: TournamentRow[];
     races: RaceRow[];
     rounds: RoundRow[];
@@ -393,6 +396,7 @@ function historyItem(
     losses: standing.losses,
     points: standing.points,
     total_points_scored: standing.total_points_scored,
+    player_count: catalog.standings.filter((row) => row.tournament_id === standing.tournament_id).length,
     ...legacy,
     pb_wins: pb.wins,
     pb_ties: pb.ties,
@@ -490,7 +494,8 @@ function summarizeRaces(
   tournaments.forEach((tournament) => {
     races.filter((race) => race.tournament_id === tournament.id).forEach((race) => {
       const standing = standings.find((row) => row.tournament_id === tournament.id && row.player_id === race.player_id);
-      if (standing && standing.matches_played === 0) return;
+      // Only players who actually played: a race can stay saved for someone removed from the roster.
+      if (!standing || standing.matches_played === 0) return;
       const tournamentRounds = rounds.filter((round) => round.tournament_id === tournament.id);
       const tournamentMatches = matches.filter((match) => match.tournament_id === tournament.id);
       if (tournament.format === 'PB' || tournament.format === 'PBFX') {

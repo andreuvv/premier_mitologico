@@ -1,5 +1,5 @@
 import { tournamentAdminAPI } from '../../services/tournamentAdminService';
-import { raceChoices, raceComplete, raceSides } from './adminUtils';
+import { raceChoices, raceComplete, raceFits, raceSides, raceValid } from './adminUtils';
 import { Progress, SaveBar } from './ui';
 import type { TournamentAdminState } from './useTournamentAdmin';
 import styles from '../TournamentAdminPage.module.css';
@@ -17,7 +17,7 @@ export default function RacesTab({ admin }: { admin: TournamentAdminState }) {
   const label2 = subformatName(savedForm.subformat2Id) ?? 'Subformato 2';
   const head1 = savedForm.format === 'PBFX' ? `PB · ${label1}` : label1;
   const head2 = savedForm.format === 'PBFX' ? `FX · ${label2}` : label2;
-  const completeCount = rosterIds.filter((id) => raceComplete(raceFor(id))).length;
+  const completeCount = rosterIds.filter((id) => raceValid(raceFor(id), [side1, side2])).length;
   const sortedIds = [...rosterIds].sort((a, b) => playerName(a).localeCompare(playerName(b), 'es'));
 
   const save = () => run(async () => {
@@ -48,13 +48,17 @@ export default function RacesTab({ admin }: { admin: TournamentAdminState }) {
           const race = raceFor(playerId);
           const changed = playerId in raceDrafts;
           const missing = !raceComplete(race);
-          const className = [styles.raceItem, changed ? styles.itemChanged : '', missing && !changed ? styles.itemMissing : '']
+          const wrong1 = !raceFits(side1, race.race1);
+          const wrong2 = !raceFits(side2, race.race2);
+          const wrong = wrong1 || wrong2;
+          const className = [styles.raceItem, changed ? styles.itemChanged : '', (missing || wrong) && !changed ? styles.itemMissing : '']
             .filter(Boolean).join(' ');
           return (
             <li key={playerId} className={className}>
               <div className={styles.raceName}>
                 <strong>{playerName(playerId)}</strong>
                 {changed ? <span className={styles.tagChanged}>Sin guardar</span>
+                  : wrong ? <span className={styles.tagMissing}>Raza de otro formato</span>
                   : missing ? <span className={styles.tagMissing}>Falta raza</span>
                   : <span className={styles.tagOk}>✓</span>}
               </div>
@@ -62,14 +66,18 @@ export default function RacesTab({ admin }: { admin: TournamentAdminState }) {
                 <span>{head1}</span>
                 <select value={race.race1} onChange={(e) => setRace(playerId, { race1: e.target.value })}>
                   <option value="">Sin raza</option>
-                  {raceChoices(side1, race.race1).map((name) => <option key={name} value={name}>{name}</option>)}
+                  {raceChoices(side1, race.race1).map((name) => (
+                    <option key={name} value={name}>{raceFits(side1, name) ? name : `${name} (no es de ${side1})`}</option>
+                  ))}
                 </select>
               </label>
               <label className={styles.raceField}>
                 <span>{head2}</span>
                 <select value={race.race2} onChange={(e) => setRace(playerId, { race2: e.target.value })}>
                   <option value="">Sin raza</option>
-                  {raceChoices(side2, race.race2).map((name) => <option key={name} value={name}>{name}</option>)}
+                  {raceChoices(side2, race.race2).map((name) => (
+                    <option key={name} value={name}>{raceFits(side2, name) ? name : `${name} (no es de ${side2})`}</option>
+                  ))}
                 </select>
               </label>
             </li>

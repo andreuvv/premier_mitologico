@@ -6,12 +6,28 @@ import { useIsAdmin } from '../hooks/useIsAdmin';
 import SectionLoader from '../components/loading/SectionLoader';
 import NewDeckModal from '../components/NewDeckModal';
 import { Format, Subformat } from '../config/deckFormats';
-import { getTabFromPath, sortDecksByDate, type ExploreSortBy } from './deck-home/deckHomeUtils';
+import { getTabFromPath, sortDecks, type ExploreSortBy } from './deck-home/deckHomeUtils';
 import { useDeckFilters } from './deck-home/useDeckFilters';
-import DeckFiltersBar from './deck-home/DeckFiltersBar';
+import DeckFiltersBar, { FilterSelect } from './deck-home/DeckFiltersBar';
 import MyDeckCard from './deck-home/MyDeckCard';
 import ExploreDeckCard from './deck-home/ExploreDeckCard';
-import styles from './DeckBuilderHomePage.module.css';
+import ImportDeckModal from './deck-home/ImportDeckModal';
+import styles from './deck-home/DeckHome.module.css';
+
+const countByFormat = (decks: Array<Pick<UserDeck, 'format'>>) => ({
+  pb: decks.filter((deck) => deck.format === 'pb').length,
+  fx: decks.filter((deck) => deck.format === 'fx').length,
+});
+
+function SortSelect({ value, onChange }: { value: ExploreSortBy; onChange: (value: ExploreSortBy) => void }) {
+  return (
+    <FilterSelect label="Ordenar" value={value} onChange={(next) => onChange(next as ExploreSortBy)}>
+      <option value="updated">Último modificado</option>
+      <option value="created">Creado recientemente</option>
+      <option value="name">Nombre A–Z</option>
+    </FilterSelect>
+  );
+}
 
 export default function DeckBuilderHomePage() {
   const { user } = useAuth();
@@ -20,6 +36,7 @@ export default function DeckBuilderHomePage() {
   const tab = getTabFromPath(location.pathname);
   const { loadDecks, loadAllDecks, deleteDeck } = useUserDecks();
   const [showModal, setShowModal] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [decks, setDecks] = useState<UserDeck[]>([]);
   const [decksLoading, setDecksLoading] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -29,6 +46,7 @@ export default function DeckBuilderHomePage() {
   const { isAdmin } = useIsAdmin();
   const myFilters = useDeckFilters();
   const exploreFilters = useDeckFilters();
+  const [mySortBy, setMySortBy] = useState<ExploreSortBy>('updated');
   const [exploreSortBy, setExploreSortBy] = useState<ExploreSortBy>('updated');
 
   const fetchDecks = useCallback(async () => {
@@ -48,7 +66,7 @@ export default function DeckBuilderHomePage() {
     if (tab !== 'explore' || exploreLoaded) return;
     setExploreLoading(true);
     loadAllDecks()
-      .then((decks) => { setExploreDecks(decks); setExploreLoaded(true); })
+      .then((loaded) => { setExploreDecks(loaded); setExploreLoaded(true); })
       .finally(() => setExploreLoading(false));
   }, [tab, exploreLoaded, loadAllDecks]);
 
@@ -76,78 +94,79 @@ export default function DeckBuilderHomePage() {
     );
   };
 
-  const filteredMyDecks = decks.filter(myFilters.matches);
-  const filteredExploreDecks = sortDecksByDate(exploreDecks.filter(exploreFilters.matches), exploreSortBy);
+  const filteredMyDecks = sortDecks(decks.filter(myFilters.matches), mySortBy);
+  const filteredExploreDecks = sortDecks(exploreDecks.filter(exploreFilters.matches), exploreSortBy);
 
   return (
-    <div className={styles.container}>
-
-      {/* Header */}
-      <div className={styles.pageHeader}>
+    <div className={styles.page}>
+      <div className={styles.head}>
         <div>
-          <h1 className={styles.pageTitle}>Deck Builder</h1>
-          <p className={styles.pageSubtitle}>Construye y gestiona tus mazos</p>
+          <h1 className={styles.title}>Deck Builder</h1>
+          <p className={styles.subtitle}>Arma, guarda y comparte tus mazos.</p>
         </div>
-        <div className={styles.headerActions}>
+        <div className={styles.headActions}>
           {isAdmin && (
-            <button
-              className={styles.localEditorButton}
-              onClick={() => navigate('/deck-builder/local-json-editor')}
-            >
-              Editor JSON Local
+            <button type="button" className={styles.secondaryButton} onClick={() => navigate('/deck-builder/local-json-editor')}>
+              Editor JSON local
             </button>
           )}
           {user && (
-            <button className={styles.createButton} onClick={() => setShowModal(true)}>
-              + Nuevo Mazo
+            <button type="button" className={styles.secondaryButton} onClick={() => setShowImport(true)}>
+              Importar lista
+            </button>
+          )}
+          {user && (
+            <button type="button" className={styles.primaryButton} onClick={() => setShowModal(true)}>
+              + Nuevo mazo
             </button>
           )}
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className={styles.navTabs}>
+      <nav className={styles.tabs} aria-label="Mazos">
         <Link
           to="/deck-builder/mis-mazos"
-          className={`${styles.navTab} ${tab === 'myDecks' ? styles.navTabMyDecksActive : ''}`}
+          aria-current={tab === 'myDecks' ? 'page' : undefined}
+          className={tab === 'myDecks' ? `${styles.tab} ${styles.tabOn}` : styles.tab}
         >
-          Mis Mazos
+          Mis mazos {user && decks.length > 0 && <span className={styles.tabCount}>{decks.length}</span>}
         </Link>
         <Link
           to="/deck-builder/explorar"
-          className={`${styles.navTab} ${tab === 'explore' ? styles.navTabExploreActive : ''}`}
+          aria-current={tab === 'explore' ? 'page' : undefined}
+          className={tab === 'explore' ? `${styles.tab} ${styles.tabOn}` : styles.tab}
         >
-          Explorar
+          <span className={styles.wideOnly}>Explorar mazos públicos</span>
+          <span className={styles.narrowOnly}>Explorar</span>
         </Link>
-      </div>
+      </nav>
 
-      {/* Tab: Mis Mazos */}
       {tab === 'myDecks' && (
         <>
           {!user ? (
-            <div className={styles.emptyState}>
-              <p className={styles.emptyText}>Inicia sesión para ver y crear tus mazos.</p>
+            <div className={styles.empty}>
+              <p>Inicia sesión para ver y crear tus mazos.</p>
+              <Link to="/deck-builder/explorar" className={styles.secondaryButton}>Explorar mazos públicos</Link>
             </div>
           ) : decksLoading ? (
             <SectionLoader message="Cargando mazos..." />
           ) : decks.length === 0 ? (
-            <div className={styles.emptyState}>
-              <div className={styles.emptyIcon}>🃏</div>
-              <p className={styles.emptyText}>No tienes mazos guardados todavía.</p>
-              <button className={styles.createButton} onClick={() => setShowModal(true)}>
+            <div className={styles.empty}>
+              <p>No tienes mazos guardados todavía.</p>
+              <button type="button" className={styles.primaryButton} onClick={() => setShowModal(true)}>
                 + Crear mi primer mazo
               </button>
             </div>
           ) : (
             <>
-              <DeckFiltersBar filters={myFilters} />
+              <DeckFiltersBar filters={myFilters} counts={countByFormat(decks)}>
+                <SortSelect value={mySortBy} onChange={setMySortBy} />
+              </DeckFiltersBar>
 
               {filteredMyDecks.length === 0 ? (
-                <div className={styles.emptyStateInline}>
-                  <p className={styles.emptyText}>No se encontraron mazos con esos filtros.</p>
-                </div>
+                <div className={styles.empty}><p>No se encontraron mazos con esos filtros.</p></div>
               ) : (
-                <div className={styles.deckGrid}>
+                <ul className={styles.grid}>
                   {filteredMyDecks.map((deck) => (
                     <MyDeckCard
                       key={deck.id}
@@ -158,62 +177,51 @@ export default function DeckBuilderHomePage() {
                       onDelete={() => handleDelete(deck.id)}
                     />
                   ))}
-                </div>
+                </ul>
               )}
-
-              <div className={styles.stats}>
-                Mostrando {filteredMyDecks.length} de {decks.length} mazos
-              </div>
             </>
           )}
         </>
       )}
 
-      {/* Tab: Explorar */}
       {tab === 'explore' && (
         <>
           {exploreLoading ? (
             <SectionLoader message="Cargando mazos..." />
           ) : exploreDecks.length === 0 ? (
-            <div className={styles.emptyState}>
-              <div className={styles.emptyIcon}>🔍</div>
-              <p className={styles.emptyText}>No hay mazos públicos todavía.</p>
-            </div>
+            <div className={styles.empty}><p>No hay mazos públicos todavía.</p></div>
           ) : (
             <>
-              <DeckFiltersBar filters={exploreFilters} inputsClassName={styles.filtersInputsRowExplore}>
-                <select
-                  className={styles.filterSelect}
-                  value={exploreSortBy}
-                  onChange={(e) => setExploreSortBy(e.target.value as ExploreSortBy)}
-                  aria-label="Ordenar mazos"
-                >
-                  <option value="updated">Modificado recientemente</option>
-                  <option value="created">Creado recientemente</option>
-                </select>
+              <DeckFiltersBar filters={exploreFilters} counts={countByFormat(exploreDecks)}>
+                <SortSelect value={exploreSortBy} onChange={setExploreSortBy} />
               </DeckFiltersBar>
 
               {filteredExploreDecks.length === 0 ? (
-                <div className={styles.emptyStateInline}>
-                  <p className={styles.emptyText}>No se encontraron mazos con esos filtros.</p>
-                </div>
+                <div className={styles.empty}><p>No se encontraron mazos con esos filtros.</p></div>
               ) : (
-                <div className={styles.deckGrid}>
+                <ul className={styles.grid}>
                   {filteredExploreDecks.map((deck) => (
                     <ExploreDeckCard key={deck.id} deck={deck} onView={() => handleView(deck)} />
                   ))}
-                </div>
+                </ul>
               )}
-
-              <div className={styles.stats}>
-                Mostrando {filteredExploreDecks.length} de {exploreDecks.length} mazos
-              </div>
+              <p className={styles.stats}>Mostrando {filteredExploreDecks.length} de {exploreDecks.length} mazos</p>
             </>
           )}
         </>
       )}
 
-      {/* Modal */}
+      {showImport && (
+        <ImportDeckModal
+          onClose={() => setShowImport(false)}
+          onImport={(format, subformat, race, name) => {
+            navigate(
+              `/deck-builder/editor?format=${format}&subformat=${subformat}&race=${encodeURIComponent(race)}&name=${encodeURIComponent(name)}&import=1`
+            );
+          }}
+        />
+      )}
+
       {showModal && (
         <NewDeckModal
           onClose={() => setShowModal(false)}

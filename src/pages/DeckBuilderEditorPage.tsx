@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { FaCheck, FaChevronUp, FaLayerGroup } from 'react-icons/fa';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { CollectionCard, CollectionFormat } from '../types/collection';
 import { loadCollectionCards } from '../services/collectionService';
@@ -19,15 +20,16 @@ import {
   countCards,
   decrementCard,
   groupDeckByType,
+  normalizeStr,
 } from './deck-editor/deckEditorUtils';
+import { IMPORT_STORAGE_KEY, type ImportedList } from './deck-home/importDeckList';
 import { useCardBrowserFilters } from './deck-editor/useCardBrowserFilters';
 import EditorHeader from './deck-editor/EditorHeader';
 import ExitConfirmModal from './deck-editor/ExitConfirmModal';
 import CardBrowser from './deck-editor/CardBrowser';
-import EditorStatsPanel from './deck-editor/EditorStatsPanel';
-import MainDeckList from './deck-editor/MainDeckList';
-import SideDeckList from './deck-editor/SideDeckList';
+import DeckPanel, { type PanelTab } from './deck-editor/DeckPanel';
 import styles from './DeckBuilderEditorPage.module.css';
+import ui from './deck-editor/DeckEditor.module.css';
 
 export default function DeckBuilderEditorPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -59,6 +61,9 @@ export default function DeckBuilderEditorPage() {
   const [sideDeck, setSideDeck] = useState<Record<number, number>>({});
   // Which deck the +/- buttons in the card browser act on.
   const [target, setTarget] = useState<DeckTarget>('main');
+  // Celular: el mazo se abre como panel desde abajo
+  const [deckSheetOpen, setDeckSheetOpen] = useState(false);
+  const [panelTab, setPanelTab] = useState<PanelTab>('main');
   const [showSectionModal, setShowSectionModal] = useState(false);
   const [name, setName] = useState(initialName);
   const [isPublic, setIsPublic] = useState(false);
@@ -204,7 +209,66 @@ export default function DeckBuilderEditorPage() {
 
   const sideMax = SIDEDECK_SIZE[formatParam];
 
-  const filters = useCardBrowserFilters(allCards, format, showEditionBrowserFilter, rules.isCardVisible);
+  // «Importar lista»: the pasted list waits in sessionStorage until the catalog is loaded.
+  const [importNotice, setImportNotice] = useState<{ added: number; missing: string[] } | null>(null);
+  const importDoneRef = useRef(false);
+  useEffect(() => {
+    if (importDoneRef.current || allCards.length === 0 || searchParams.get('import') !== '1') return;
+    importDoneRef.current = true;
+    let list: ImportedList | null = null;
+    try {
+      const raw = sessionStorage.getItem(IMPORT_STORAGE_KEY);
+      list = raw ? (JSON.parse(raw) as ImportedList) : null;
+      sessionStorage.removeItem(IMPORT_STORAGE_KEY);
+    } catch {
+      list = null;
+    }
+    const params = new URLSearchParams(searchParams);
+    params.delete('import');
+    setSearchParams(params, { replace: true });
+    if (!list) return;
+
+    const byName = new Map<string, CollectionCard[]>();
+    allCards.forEach((card) => {
+      const key = normalizeStr(card.name).trim();
+      const bucket = byName.get(key) ?? [];
+      bucket.push(card);
+      byName.set(key, bucket);
+    });
+    const pick = (name: string) => {
+      const candidates = byName.get(normalizeStr(name).trim()) ?? [];
+      return candidates.find((card) => rules.isCardVisible(card)) ?? candidates[0] ?? null;
+    };
+    const missing: string[] = [];
+    let added = 0;
+    const fill = (lines: ImportedList['main']) => {
+      const result: Record<number, number> = {};
+      lines.forEach(({ name, count }) => {
+        const card = pick(name);
+        if (!card) {
+          missing.push(name);
+          return;
+        }
+        result[card.id] = (result[card.id] ?? 0) + count;
+        added += count;
+      });
+      return result;
+    };
+    setDeckCards(fill(list.main));
+    setSideDeck(fill(list.side));
+    setImportNotice({ added, missing });
+  // Runs once, when the catalog first becomes available
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allCards.length]);
+
+  const isOwned = useCallback(
+    (card: CollectionCard) => Boolean(user && ownedCardIds.has(card.id)),
+    [user, ownedCardIds],
+  );
+  const filters = useCardBrowserFilters(allCards, format, showEditionBrowserFilter, rules.isCardVisible, {
+    race,
+    isOwned: user ? isOwned : undefined,
+  });
 
   // ── Deck helpers ──────────────────────────────────────────────────────────
   const totalDeckCount = useMemo(() => countCards(deckCards), [deckCards]);
@@ -367,6 +431,20 @@ export default function DeckBuilderEditorPage() {
     return Array.from(seen.values()).sort((a, b) => a.name.localeCompare(b.name, 'es'));
   }, [allCards, subformat]);
 
+  useEffect(() => {
+    if (!deckSheetOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDeckSheetOpen(false);
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [deckSheetOpen]);
+
   if (loading) {
     return (
       <div className={styles.loadingScreen}>
@@ -376,11 +454,15 @@ export default function DeckBuilderEditorPage() {
     );
   }
 
+  const canSave = !(saveStatus === 'saving' || !user || (!isDraft && totalDeckCount !== DECK_SIZE));
+  const deckIsValid = totalDeckCount === DECK_SIZE && rules.errors.length === 0;
+
   return (
-    <div className={styles.page}>
+    <div className={ui.page}>
       <EditorHeader
         name={name}
         onNameChange={setName}
+        isNew={!deckId}
         formatParam={formatParam}
         subformat={subformat}
         race={race}
@@ -394,9 +476,15 @@ export default function DeckBuilderEditorPage() {
         editionOptions={editionOptions}
         saveStatus={saveStatus}
         saveError={saveError}
-        canSave={!(saveStatus === 'saving' || !user || (!isDraft && totalDeckCount !== DECK_SIZE))}
+        canSave={canSave}
         hasUser={Boolean(user)}
         totalDeckCount={totalDeckCount}
+        deckIsValid={deckIsValid}
+        issueCount={rules.errors.length}
+        onShowIssues={() => {
+          setPanelTab('analysis');
+          setDeckSheetOpen(true);
+        }}
         onChangeSection={() => setShowSectionModal(true)}
         onExit={handleExitRequest}
         onSave={handleSave}
@@ -421,11 +509,25 @@ export default function DeckBuilderEditorPage() {
         />
       )}
 
-      {/* ── Main layout ────────────────────────────────────────────────────── */}
-      <div className={styles.layout}>
+      {importNotice && (
+        <div className={importNotice.missing.length > 0 ? `${ui.importNotice} ${ui.importNoticeWarn}` : ui.importNotice} role="status">
+          <span>
+            Importamos {importNotice.added} {importNotice.added === 1 ? 'carta' : 'cartas'}.
+            {importNotice.missing.length > 0 && (
+              <> No encontramos: <b>{importNotice.missing.join(', ')}</b>. Revisa cómo están escritas.</>
+            )}
+          </span>
+          <button type="button" className={ui.importNoticeClose} onClick={() => setImportNotice(null)} aria-label="Cerrar aviso">×</button>
+        </div>
+      )}
+
+      <div className={ui.layout}>
         <CardBrowser
           filters={filters}
           showEditionBrowserFilter={showEditionBrowserFilter}
+          formatLabel={formatParam === 'fx' ? 'Furia Extendido' : 'Primer Bloque'}
+          race={race}
+          hasUser={Boolean(user)}
           target={target}
           onTargetChange={setTarget}
           deckCards={deckCards}
@@ -437,59 +539,79 @@ export default function DeckBuilderEditorPage() {
           getHardMax={rules.getHardMax}
           canAddToMain={canAddToMain}
           canAddToSide={canAddToSide}
-          isInCollection={(card) => Boolean(user && ownedCardIds.has(card.id))}
+          isInCollection={isOwned}
           onSelectCard={setSelectedCard}
           onAdd={addCard}
           onRemove={removeCard}
         />
 
-        {/* ── Right panel ─────────────────────────────────────────────────── */}
-        <aside className={styles.sidePanel}>
-          <EditorStatsPanel
+        {/* ── Right panel (en celular: panel desde abajo) ──────────────────── */}
+        {deckSheetOpen && (
+          <div className={ui.panelBackdrop} onClick={() => setDeckSheetOpen(false)} aria-hidden="true" />
+        )}
+        <aside
+          className={deckSheetOpen ? `${ui.panel} ${ui.panelOpen}` : ui.panel}
+          aria-label="Tu mazo"
+        >
+          <DeckPanel
+            name={name}
+            tab={panelTab}
+            onTabChange={setPanelTab}
+            deckIsValid={deckIsValid}
             deckByType={deckByType}
+            sideByType={sideByType}
             totalDeckCount={totalDeckCount}
+            totalSideCount={totalSideCount}
+            sideMax={sideMax}
             isDraft={isDraft}
+            errors={rules.errors}
+            warnings={rules.warnings}
             costDistribution={costDistribution}
-          />
-
-          {/* Validation */}
-          {(rules.errors.length > 0 || rules.warnings.length > 0) && (
-            <section className={styles.validationSection}>
-              {rules.errors.map((e, i) => (
-                <div key={i} className={styles.validationError}>
-                  ✕ {e}
-                </div>
-              ))}
-              {rules.warnings.map((w, i) => (
-                <div key={i} className={styles.validationWarning}>
-                  ℹ {w}
-                </div>
-              ))}
-            </section>
-          )}
-
-          <MainDeckList
-            deckByType={deckByType}
             cover={{ imageUrl: headerImageUrl, zoom: headerZoom, posX: headerPosX, posY: headerPosY }}
             onCoverImageChange={setHeaderImageUrl}
             onZoomChange={setHeaderZoom}
             onPosXChange={setHeaderPosX}
             onPosYChange={setHeaderPosY}
+            canAddToMain={canAddToMain}
+            canAddToSide={canAddToSide}
             onSelectCard={setSelectedCard}
-            onAdd={addCard}
-            onRemove={removeCard}
-          />
-
-          <SideDeckList
-            sideByType={sideByType}
-            totalSideCount={totalSideCount}
-            sideMax={sideMax}
-            canAdd={canAddToSide}
-            onSelectCard={setSelectedCard}
-            onAdd={addToSide}
-            onRemove={removeFromSide}
+            onAddMain={addToMain}
+            onRemoveMain={removeFromMain}
+            onAddSide={addToSide}
+            onRemoveSide={removeFromSide}
+            onClose={() => setDeckSheetOpen(false)}
           />
         </aside>
+      </div>
+
+      {/* ── Barra inferior (solo celular) ───────────────────────────────── */}
+      <div className={ui.mobileBar}>
+        <button
+          type="button"
+          className={ui.mobileDeckButton}
+          onClick={() => setDeckSheetOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={deckSheetOpen}
+        >
+          <FaLayerGroup aria-hidden="true" className={ui.mobileDeckIcon} />
+          <span className={ui.mobileDeckText}>
+            <b>Ver mazo</b>
+            <span>
+              {totalDeckCount}/{DECK_SIZE}
+              {deckIsValid && <FaCheck aria-label="válido" className={ui.mobileValid} />}
+              {' · side '}{totalSideCount}/{sideMax}
+            </span>
+          </span>
+          <FaChevronUp aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className={ui.mobileSave}
+          onClick={handleSave}
+          disabled={!canSave}
+        >
+          {saveStatus === 'saving' ? 'Guardando…' : saveStatus === 'saved' ? 'Guardado' : 'Guardar'}
+        </button>
       </div>
 
       {/* ── Card detail modal ───────────────────────────────────────────── */}
@@ -503,7 +625,7 @@ export default function DeckBuilderEditorPage() {
       {/* ── Change section modal ─────────────────────────────────────────── */}
       {showSectionModal && (
         <NewDeckModal
-          title="Cambiar sección"
+          title="Cambiar formato"
           submitLabel="Aplicar cambios"
           initialFormat={formatParam}
           initialSubformat={subformat}

@@ -1,0 +1,18 @@
+.avatar {
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--cx-border-strong);
+  background: var(--cx-surface-3);
+  color: var(--cx-accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--cx-font-title);
+  font-weight: 700;
+  object-fit: cover;
+  line-height: 1;
+}
+
+.highlight {
+  border-color: var(--cx-accent);
+}

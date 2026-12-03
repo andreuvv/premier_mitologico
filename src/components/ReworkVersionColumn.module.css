@@ -108,10 +108,16 @@
   gap: 0.15rem;
   text-align: center;
   width: 100%;
-  min-height: 2.35rem;
+  min-height: 0;
 }
 
 .name {
+  /* El nombre ya aparece en la cabecera de la comparación */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
   color: var(--beige);
   font-weight: 600;
   font-size: 0.72rem;
@@ -125,7 +131,7 @@
 }
 
 .code {
-  color: var(--ocher);
+  color: var(--cx-muted-2);
   font-size: 0.6rem;
   line-height: 1.2;
   word-break: break-all;
@@ -169,7 +175,7 @@
 }
 
 .navBtn:hover:not(:disabled) {
-  background: rgba(75, 139, 163, 0.35);
+  background: rgba(143, 198, 222, 0.35);
   box-shadow:
     0 3px 8px rgba(0, 0, 0, 0.32),
     0 1px 4px rgba(0, 0, 0, 0.2);
@@ -247,4 +253,13 @@
     font-size: 0.72rem;
     min-height: calc(0.82rem * 1.2 * 2 + 0.15rem + 0.7rem * 1.2);
   }
+}
+
+/* No pager on this version: don't reserve its row */
+.navSlot:has(.navPlaceholder) {
+  display: none;
+}
+
+.meta {
+  min-height: 0 !important;
 }

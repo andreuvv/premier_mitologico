@@ -20,7 +20,7 @@
 }
 
 .matrix thead {
-  background: linear-gradient(135deg, var(--petrol-blue) 0%, var(--sage-green) 100%);
+  background: var(--cx-surface-2);
   color: white;
   position: sticky;
   top: 0;
@@ -92,13 +92,14 @@
 }
 
 .diagonalCell {
-  background-color: #1a1a1a;
+  background-color: var(--cx-surface-1);
   color: #666;
   font-style: italic;
 }
 
 .win {
   background-color: var(--sage-green);
+  color: var(--cx-bg);
 }
 
 .lose {
@@ -107,6 +108,7 @@
 
 .tie {
   background-color: var(--ocher);
+  color: var(--cx-bg);
 }
 
 .pointsCell {
@@ -125,7 +127,7 @@
 }
 
 .matrix tbody tr:hover {
-  background-color: #2a2a2a;
+  background-color: var(--cx-surface-2);
 }
 
 .matrix tbody tr:last-child {

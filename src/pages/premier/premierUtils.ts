@@ -52,7 +52,7 @@ export const companionRecordName = (format: 'PB' | 'FX' | 'PBFX' | undefined): s
   return 'Edición/Ragnarok';
 };
 
-const isLibreRound = (subformat: string | null | undefined): boolean => {
+export const isLibreRound = (subformat: string | null | undefined): boolean => {
   const sub = (subformat || '').toLowerCase();
   return sub === 'libre' || sub === 'pbrl' || sub === 'bfrl' || sub.includes('libre');
 };

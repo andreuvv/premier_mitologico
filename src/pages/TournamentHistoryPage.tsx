@@ -10,6 +10,7 @@ import HistorySidebar from './history/HistorySidebar';
 import TournamentRoundsView from './history/TournamentRoundsView';
 import TournamentStandingsView from './history/TournamentStandingsView';
 import TournamentSummaryView from './history/TournamentSummaryView';
+import TournamentHero from './history/TournamentHero';
 import { compareNewestFirst, playoffWinnerNames } from './history/historyUtils';
 
 const TournamentHistoryPage = () => {
@@ -125,7 +126,6 @@ const TournamentHistoryPage = () => {
       // Clear accordion states when viewing global views (tournamentId = '0')
       if (tournamentId === '0') {
         setExpandedTournament(null);
-        setExpandedYear(null);
         // globalStandings and globalRaces are already loaded on mount, no need to reload
       } else if (!isViewingOnlineTournament) {
         // Load data for specific traditional tournaments
@@ -144,6 +144,15 @@ const TournamentHistoryPage = () => {
     try {
       const data = await tournamentAPI.getTournaments();
       setTournaments(data);
+      // Por defecto se ve abierto el año más reciente de cada sección
+      const latestYear = (type: 'premier' | 'special') => {
+        const years = data
+          .filter((t) => (type === 'special' ? t.type === 'special_event' : t.type !== 'special_event'))
+          .map((t) => t.year);
+        return years.length > 0 ? Math.max(...years) : null;
+      };
+      setExpandedYear((current) => current ?? latestYear('premier'));
+      setExpandedSpecialYear((current) => current ?? latestYear('special'));
 
       if (tournamentId) {
         const tournament = data.find(t => t.id === Number(tournamentId));
@@ -210,29 +219,39 @@ const TournamentHistoryPage = () => {
         ? 'Razas Global'
         : selectedTournament?.name || 'Historial';
 
+  // Torneos del mismo tipo, del más antiguo al más nuevo, para los botones anterior/siguiente
+  const siblings = selectedTournament
+    ? tournaments
+      .filter((t) => (t.type === 'special_event') === (selectedTournament.type === 'special_event'))
+      .sort((a, b) => compareNewestFirst(b, a))
+    : [];
+  const siblingIndex = selectedTournament ? siblings.findIndex((t) => t.id === selectedTournament.id) : -1;
+  const previousTournament = siblingIndex > 0 ? siblings[siblingIndex - 1] : null;
+  const nextTournament = siblingIndex >= 0 && siblingIndex < siblings.length - 1 ? siblings[siblingIndex + 1] : null;
+  const isTournamentView = Boolean(
+    !isViewingOnlineTournament && selectedTournament && tournamentId !== '0'
+    && (view === 'resumen' || view === 'standings' || view === 'rounds'),
+  );
+
   return (
     <div className={styles.page}>
-      <header className={styles.pageHeader}>
-        <p className={styles.kicker}>Archivo</p>
-        <h1>Historial</h1>
-        <p className={styles.lede}>
-          Rankings, razas y resultados de los torneos premier y los eventos especiales.
-        </p>
-      </header>
 
       <div className={styles.layout}>
         <div className={styles.mobileHeader}>
           <button
             type="button"
-            className={styles.mobileMenuButton}
+            className={styles.historySwitch}
             aria-expanded={sidebarOpen}
             aria-controls="history-sidebar"
+            aria-haspopup="dialog"
             onClick={() => setSidebarOpen((open) => !open)}
           >
-            <span className={styles.menuGlyph} aria-hidden="true" />
-            Menú
+            <span className={styles.historySwitchText}>
+              <span className={styles.historySwitchLabel}>Historial · {articleKicker}</span>
+              <span className={styles.historySwitchName}>{articleTitle}</span>
+            </span>
+            <span className={styles.historySwitchAction}>Cambiar ▾</span>
           </button>
-          <h2 className={styles.mobileTitle}>{articleTitle}</h2>
         </div>
 
         {sidebarOpen && (
@@ -275,7 +294,16 @@ const TournamentHistoryPage = () => {
 
         {/* Main Content */}
         <main className={styles.content}>
-          {!isViewingOnlineTournament && (
+          {isTournamentView && selectedTournament && view && (
+            <TournamentHero
+              tournament={selectedTournament}
+              view={view}
+              previous={previousTournament}
+              next={nextTournament}
+              onOpenView={openView}
+            />
+          )}
+          {!isViewingOnlineTournament && !isTournamentView && (
             <div className={styles.articleBar}>
               <div>
                 <p className={styles.articleKicker}>{articleKicker}</p>

@@ -94,6 +94,7 @@ const compareBanlistChanges = (previous: BanListData, current: BanListData): For
       changeType,
       imageUrl: currEntry?.card.imageUrl || prevEntry?.card.imageUrl,
       cardId: banListCard?.id,
+      cardType: banListCard?.type,
     });
   });
 

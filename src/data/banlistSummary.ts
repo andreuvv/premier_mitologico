@@ -39,6 +39,8 @@ export interface FormatSummary {
   changeType?: ChangeType;
   imageUrl?: string;
   cardId?: number;
+  /** Tipo de carta tal como viene en la Ban List (ALIADO, TALISMAN, …) */
+  cardType?: string;
 }
 
 // Update this object each month with the changes for each format

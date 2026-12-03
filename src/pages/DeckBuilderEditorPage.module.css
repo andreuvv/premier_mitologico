@@ -95,7 +95,7 @@
 
 .nameInput:focus {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(75, 139, 163, 0.55);
+  box-shadow: 0 0 0 2px rgba(143, 198, 222, 0.55);
 }
 
 .tagRow {
@@ -125,7 +125,7 @@
 }
 
 .tagPb {
-  background: rgba(214, 156, 65, 0.2);
+  background: rgba(143, 198, 222, 0.2);
   color: #e6c07b;
 }
 
@@ -134,7 +134,7 @@
 }
 
 .tagFx {
-  background: rgba(201, 67, 56, 0.2);
+  background: rgba(242, 172, 138, 0.2);
   color: #efb2ac;
 }
 
@@ -143,8 +143,8 @@
 }
 
 .draftTag {
-  background: rgba(75, 139, 163, 0.14);
-  border-color: rgba(75, 139, 163, 0.38);
+  background: rgba(143, 198, 222, 0.14);
+  border-color: rgba(143, 198, 222, 0.38);
   color: #a8d4e8;
 }
 
@@ -170,12 +170,12 @@
   color: var(--beige);
   cursor: pointer;
   transition: box-shadow 0.2s;
-  box-shadow: 0 0 0 1px rgba(75, 139, 163, 0.55);
+  box-shadow: 0 0 0 1px rgba(143, 198, 222, 0.55);
 }
 
 .editionPickerSelect:focus {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(75, 139, 163, 0.55);
+  box-shadow: 0 0 0 2px rgba(143, 198, 222, 0.55);
 }
 
 .editionPickerSelect:disabled {
@@ -233,8 +233,8 @@
 }
 
 .publicToggle input:checked + .publicToggleSlider {
-  background: rgba(75, 139, 163, 0.3);
-  border-color: var(--petrol-blue);
+  background: rgba(143, 198, 222, 0.3);
+  border-color: var(--cx-border-strong);
 }
 
 .publicToggle input:checked + .publicToggleSlider::after {
@@ -284,8 +284,8 @@
 }
 
 .draftToggle input:checked + .draftToggleSlider {
-  background: rgba(75, 139, 163, 0.3);
-  border-color: var(--petrol-blue);
+  background: rgba(143, 198, 222, 0.3);
+  border-color: var(--cx-border-strong);
 }
 
 .draftToggle input:checked + .draftToggleSlider::after {
@@ -316,13 +316,14 @@
 }
 
 .saveButton {
-  background: var(--brick-red);
+  background: var(--cx-accent);
   border: none;
-  border-radius: 8px;
-  padding: 0.5rem 1.2rem;
-  color: #fff;
-  font-size: 0.85rem;
-  font-weight: 600;
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 0 22px;
+  color: var(--cx-bg);
+  font-size: 0.95rem;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.2s, opacity 0.2s;
@@ -338,7 +339,8 @@
 }
 
 .saveButtonSaved {
-  background: var(--sage-green) !important;
+  background: var(--cx-ok) !important;
+  color: var(--cx-bg);
 }
 
 .saveButtonError {
@@ -408,7 +410,7 @@
 
 .searchInput:focus {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(75, 139, 163, 0.55);
+  box-shadow: 0 0 0 2px rgba(143, 198, 222, 0.55);
 }
 
 .pageInfo {
@@ -439,7 +441,7 @@
 }
 
 .pageBtn:hover:not(:disabled) {
-  background: rgba(75, 139, 163, 0.35);
+  background: rgba(143, 198, 222, 0.35);
 }
 
 .pageBtn:disabled {
@@ -476,7 +478,7 @@
 }
 
 .typeTab:hover {
-  background: rgba(75, 139, 163, 0.35);
+  background: rgba(143, 198, 222, 0.35);
   color: var(--beige);
   box-shadow:
     0 3px 8px rgba(0, 0, 0, 0.32),
@@ -484,11 +486,11 @@
 }
 
 .typeTabActive {
-  background: var(--petrol-blue) !important;
+  background: var(--cx-surface-3) !important;
   color: var(--beige) !important;
   font-weight: 600;
   box-shadow:
-    0 3px 10px rgba(75, 139, 163, 0.35),
+    0 3px 10px rgba(143, 198, 222, 0.35),
     0 2px 6px rgba(0, 0, 0, 0.22) !important;
 }
 
@@ -514,7 +516,7 @@
 
 .filterSelect:focus {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(75, 139, 163, 0.55);
+  box-shadow: 0 0 0 2px rgba(143, 198, 222, 0.55);
 }
 
 .filterSelect option {
@@ -551,16 +553,16 @@
 
 .cardInDeck {
   box-shadow:
-    0 0 8px rgba(126, 164, 112, 0.75),
-    0 0 18px rgba(126, 164, 112, 0.4),
+    0 0 8px rgba(214, 156, 65, 0.75),
+    0 0 18px rgba(214, 156, 65, 0.4),
     0 4px 14px rgba(0, 0, 0, 0.32),
     0 2px 6px rgba(0, 0, 0, 0.22);
 }
 
 .cardInDeck:hover {
   box-shadow:
-    0 0 10px rgba(126, 164, 112, 0.85),
-    0 0 24px rgba(126, 164, 112, 0.45),
+    0 0 10px rgba(214, 156, 65, 0.85),
+    0 0 24px rgba(214, 156, 65, 0.45),
     0 8px 22px rgba(0, 0, 0, 0.38),
     0 4px 10px rgba(0, 0, 0, 0.26);
 }
@@ -575,7 +577,7 @@
   width: 100%;
   aspect-ratio: 0.72 / 1;
   overflow: hidden;
-  background: #1a1a1a;
+  background: var(--cx-surface-1);
 }
 
 .cardImage {
@@ -602,7 +604,7 @@
   top: 5px;
   right: 5px;
   background: var(--sage-green);
-  color: #fff;
+  color: var(--cx-bg);
   font-size: 0.75rem;
   font-weight: 700;
   border-radius: 10px;
@@ -642,7 +644,7 @@
   bottom: 5px;
   left: 5px;
   background: var(--sage-green);
-  color: var(--beige);
+  color: var(--cx-bg);
   font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -689,7 +691,7 @@
 
 .btnPlus {
   background: var(--sage-green);
-  color: #fff;
+  color: var(--cx-bg);
 }
 
 .btnPlus:disabled {
@@ -808,7 +810,7 @@
 }
 
 .statCountActive {
-  background: var(--petrol-blue);
+  background: var(--cx-surface-3);
   color: #fff;
 }
 
@@ -823,8 +825,8 @@
 .draftNotice {
   width: 100%;
   margin-bottom: 0.25rem;
-  background: rgba(75, 139, 163, 0.12);
-  border: 1px solid rgba(75, 139, 163, 0.35);
+  background: rgba(143, 198, 222, 0.12);
+  border: 1px solid rgba(143, 198, 222, 0.35);
   color: #a8d4e8;
   font-size: 0.8rem;
   line-height: 1.35;
@@ -857,7 +859,7 @@
 
 .countBadgeFull {
   background: var(--sage-green);
-  color: #fff;
+  color: var(--cx-bg);
 }
 
 .countBadgeOver {
@@ -965,23 +967,25 @@
 }
 
 .costChartSegmentOro {
-  background: var(--ocher);
+  background: #d69c41;
+  color: var(--cx-bg);
 }
 
 .costChartSegmentAliado {
-  background: var(--sage-green);
+  background: #7fa86e;
+  color: var(--cx-bg);
 }
 
 .costChartSegmentTotem {
-  background: var(--petrol-blue);
+  background: #5f95b5;
 }
 
 .costChartSegmentTalisman {
-  background: var(--brick-red);
+  background: #c9584d;
 }
 
 .costChartSegmentArma {
-  background: #7a5ad6;
+  background: #9a7bc4;
 }
 
 .costChartCount {
@@ -1213,7 +1217,7 @@
   object-fit: cover;
   border-radius: 3px;
   flex-shrink: 0;
-  background: #1a1a1a;
+  background: var(--cx-surface-1);
 }
 
 .deckCardName {
@@ -1256,7 +1260,7 @@
 
 .deckPlus {
   background: var(--sage-green);
-  color: #fff;
+  color: var(--cx-bg);
 }
 
 .deckCardCount {
@@ -1274,16 +1278,86 @@
     flex-direction: column;
   }
 
+  /* El mazo vive en un panel desde abajo que se abre con la barra inferior */
+  .page {
+    padding-bottom: 96px;
+  }
+
   .sidePanel {
+    display: none;
+  }
+
+  .sidePanelOpen {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: 56px;
+    z-index: 1100;
     width: 100%;
-    height: auto;
-    position: static;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border-left: none;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid var(--cx-border-strong);
+    border-radius: 22px 22px 0 0;
+    background: #1f1c18;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5);
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: deckSheetUp 0.22s ease;
+  }
+
+  .deckSheetBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1099;
+    background: rgba(8, 7, 6, 0.7);
+  }
+
+  .deckSheetHeader {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 10px 16px 8px;
+    background: #1f1c18;
+    border-bottom: 1px solid var(--cx-border);
+  }
+
+  .mobileDeckBar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+    background: #1f1c18;
+    border-top: 1px solid var(--cx-border-strong);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  .headerRight .saveButton {
+    display: none;
   }
 
   .cardGrid {
     grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  }
+}
+
+@keyframes deckSheetUp {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidePanelOpen {
+    animation: none;
   }
 }
 
@@ -1446,6 +1520,7 @@
 
 .saveDraftExitButton {
   background: var(--sage-green);
+  color: var(--cx-bg);
 }
 
 .exitWithoutSaveButton:hover:not(:disabled),
@@ -1467,7 +1542,7 @@
 
 .changeSectionButton {
   background: var(--coal-grey);
-  border: 1px solid var(--petrol-blue);
+  border: 1px solid var(--cx-border-strong);
   border-radius: 8px;
   padding: 0.5rem 1rem;
   color: var(--beige);
@@ -1478,7 +1553,7 @@
 }
 
 .changeSectionButton:hover {
-  background: var(--petrol-blue);
+  background: var(--cx-surface-3);
   color: var(--beige);
 }
 
@@ -1519,13 +1594,13 @@
 }
 
 .targetBtn:hover {
-  background: rgba(75, 139, 163, 0.2);
+  background: rgba(143, 198, 222, 0.2);
 }
 
 .targetBtnActiveMain {
-  background: var(--petrol-blue);
+  background: var(--cx-surface-3);
   box-shadow:
-    0 3px 10px rgba(75, 139, 163, 0.35),
+    0 3px 10px rgba(143, 198, 222, 0.35),
     0 2px 6px rgba(0, 0, 0, 0.22);
 }
 
@@ -1604,4 +1679,106 @@
 .sideCountBadgeOver {
   background: var(--brick-red);
   color: #fff;
+}
+
+/* ── Panel del mazo y barra inferior (celular) ──────────────────────────── */
+
+.deckSheetHeader,
+.mobileDeckBar {
+  display: none;
+}
+
+.deckSheetHandle {
+  align-self: center;
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: #4a4339;
+}
+
+.deckSheetTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.deckSheetTitle {
+  margin: 0;
+  font-family: var(--cx-font-title);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--cx-text);
+  overflow-wrap: anywhere;
+}
+
+.deckSheetClose {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cx-muted);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.mobileDeckButton {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--cx-accent);
+  background: var(--cx-accent-bg);
+  color: var(--cx-accent-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mobileDeckButtonText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobileDeckButtonTitle {
+  font: 700 15px var(--cx-font-body);
+}
+
+.mobileDeckButtonMeta {
+  font: 500 12px var(--cx-font-body);
+  color: var(--cx-muted);
+}
+
+.mobileDeckValid {
+  color: var(--cx-ok);
+}
+
+.mobileSaveButton {
+  min-height: 52px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cx-accent);
+  color: var(--cx-bg);
+  font: 700 15px var(--cx-font-body);
+  cursor: pointer;
+}
+
+.mobileSaveButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .deckSheetHeader,
+  .mobileDeckBar {
+    display: flex;
+  }
 }

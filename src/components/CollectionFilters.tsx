@@ -1,12 +1,21 @@
-import { useState, useEffect, useRef } from 'react';
-import { FaChevronUp } from 'react-icons/fa';
+import { useState, useEffect, useRef, type ReactNode } from 'react';
+import { FaChevronUp, FaSearch, FaSlidersH } from 'react-icons/fa';
 import { CollectionCard, CollectionFormat } from '../types/collection';
 import { canonicalEditionNames, sameEdition } from '../utils/editionName';
 import styles from './CollectionFilters.module.css';
 
 const PB_RACES = ['Caballero', 'Defensor', 'Desafiante', 'Dragon', 'Eterno', 'Faerie', 'Faraon', 'Heroe', 'Olimpico', 'Sacerdote', 'Sombra', 'Titan'];
 const FX_RACES = ['Ancestral', 'Barbaro', 'Bestia', 'Caballero', 'Dragon', 'Eterno', 'Guerrero', 'Heroe', 'Sacerdote', 'Sombra'];
-const CARD_TYPES = ['Aliado', 'Arma', 'Totem', 'Talisman', 'Oro'];
+const CARD_TYPES = ['Aliado', 'Talisman', 'Totem', 'Arma', 'Oro'];
+const TYPE_LABELS: Record<string, string> = { Aliado: 'Aliado', Talisman: 'Talismán', Totem: 'Tótem', Arma: 'Arma', Oro: 'Oro' };
+const COSTS = ['0', '1', '2', '3', '4', '5+'];
+const FREQUENCY_LABELS: Record<string, string> = {
+  VASALLO: 'Vasallo', CORTESANO: 'Cortesano', REAL: 'Real', MEGA_REAL: 'Mega Real',
+  ULTRA_REAL: 'Ultra Real', LEGENDARIA: 'Legendaria', PROMOCIONAL: 'Promocional',
+  REWORK: 'Rework', SECRETA: 'Secreta', ORO: 'Oro',
+};
+const frequencyLabel = (value: string) =>
+  FREQUENCY_LABELS[value.toUpperCase()] ?? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase().replace(/_/g, ' ');
 type OroFilter = 'all' | 'with' | 'without';
 
 export interface FilterParams {
@@ -17,6 +26,8 @@ export interface FilterParams {
   oro: OroFilter | null;
   race: string | null;
   freq: string | null;
+  /** Coste exacto ('0'…'4') o '5+'. */
+  cost?: string | null;
   ownedOnly?: boolean;
   notOwnedOnly?: boolean;
   favoritesOnly?: boolean;
@@ -28,6 +39,8 @@ interface CollectionFiltersProps {
   format: CollectionFormat;
   isOpen: boolean;
   onClose: () => void;
+  /** «sidebar» (por defecto) o «bar» para mostrarlos en una fila */
+  layout?: 'sidebar' | 'bar';
   onFilterChange: (cards: CollectionCard[], params: FilterParams) => void;
   initialEdition?: string | null;
   initialProduct?: string | null;
@@ -36,21 +49,27 @@ interface CollectionFiltersProps {
   initialOro?: OroFilter | null;
   initialRace?: string | null;
   initialFreq?: string | null;
+  initialCost?: string | null;
   showOwnedOnlyToggle?: boolean;
   initialOwnedOnly?: boolean;
   initialNotOwnedOnly?: boolean;
   initialFavoritesOnly?: boolean;
   initialWishlistOnly?: boolean;
   defaultCollapsed?: boolean;
+  /** Solo en la variante «bar»: algo que va antes de la búsqueda (p. ej. el selector de formato). */
+  leading?: ReactNode;
 }
 
 export default function CollectionFilters({
-  allCards, format, isOpen, onClose, onFilterChange,
-  initialEdition, initialProduct, initialSearch, initialType, initialOro, initialRace, initialFreq,
+  allCards, format, isOpen, onClose, onFilterChange, layout = 'sidebar',
+  initialEdition, initialProduct, initialSearch, initialType, initialOro, initialRace, initialFreq, initialCost,
   showOwnedOnlyToggle = false, initialOwnedOnly = false, initialNotOwnedOnly = false,
   initialFavoritesOnly = false, initialWishlistOnly = false,
   defaultCollapsed = false,
+  leading,
 }: CollectionFiltersProps) {
+  // Variante «bar» en celular: solo la búsqueda y un botón «Filtros» que despliega el resto
+  const [barOpen, setBarOpen] = useState(false);
   const [edition, setEdition] = useState(initialEdition || '');
   const [product, setProduct] = useState(initialProduct || '');
   const [search, setSearch] = useState(initialSearch || '');
@@ -58,6 +77,9 @@ export default function CollectionFilters({
   const [oro, setOro] = useState<OroFilter>(initialOro || 'all');
   const [race, setRace] = useState(initialRace || '');
   const [freq, setFreq] = useState(initialFreq || '');
+  const [cost, setCost] = useState(initialCost && COSTS.includes(initialCost) ? initialCost : '');
+  // applyFilters lee el coste desde aquí para no cambiar todas sus llamadas
+  const costRef = useRef(cost);
   const [ownedOnly, setOwnedOnly] = useState(initialOwnedOnly);
   const [notOwnedOnly, setNotOwnedOnly] = useState(initialNotOwnedOnly);
   const [favoritesOnly, setFavoritesOnly] = useState(initialFavoritesOnly);
@@ -86,9 +108,14 @@ export default function CollectionFilters({
   const editionOptions = isPB ? pbEditions : fxEditions;
   const productOptions = isPB ? pbProducts : fxProducts;
 
+  const FREQUENCY_ORDER = ['REAL', 'CORTESANO', 'VASALLO', 'LEGENDARIA', 'REWORK', 'PROMOCIONAL', 'MEGA_REAL', 'ULTRA_REAL', 'SECRETA', 'ORO'];
+  const frequencyRank = (value: string) => {
+    const index = FREQUENCY_ORDER.indexOf(value.toUpperCase());
+    return index === -1 ? FREQUENCY_ORDER.length : index;
+  };
   const frequencies = Array.from(new Set(
     allCards.filter(c => c.frequency).map(c => c.frequency)
-  )).sort();
+  )).sort((a, b) => frequencyRank(a) - frequencyRank(b) || a.localeCompare(b, 'es'));
 
   const races = isPB ? PB_RACES : FX_RACES;
 
@@ -139,6 +166,9 @@ export default function CollectionFilters({
     }
     if (r) filtered = filtered.filter(c => c.race?.some(cr => normalizeStr(cr) === normalizeStr(r)));
     if (f) filtered = filtered.filter(c => c.frequency === f);
+    const k = costRef.current;
+    if (k === '5+') filtered = filtered.filter(c => c.cost != null && c.cost >= 5);
+    else if (k) filtered = filtered.filter(c => c.cost === Number(k));
 
     onFilterChange(filtered, {
       edition: e || null,
@@ -148,6 +178,7 @@ export default function CollectionFilters({
       oro: t === 'Oro' ? oFilter : null,
       race: r || null,
       freq: f || null,
+      cost: k || null,
       ownedOnly: o,
       notOwnedOnly: no,
       favoritesOnly: fav,
@@ -181,12 +212,10 @@ export default function CollectionFilters({
 
   const handleTypeClick = (val: string) => {
     const newType = type === val ? '' : val;
-    const newRace = newType !== 'Aliado' ? '' : race;
     const newOro = newType !== 'Oro' ? 'all' : oro;
     setType(newType);
     if (newType !== 'Oro') setOro('all');
-    if (newType !== 'Aliado') setRace('');
-    applyFilters(edition, product, search, newType, newOro, newRace, freq);
+    applyFilters(edition, product, search, newType, newOro, race, freq);
   };
 
   const handleOroChange = (val: OroFilter) => {
@@ -204,9 +233,16 @@ export default function CollectionFilters({
     applyFilters(edition, product, search, type, oro, race, val);
   };
 
+  const handleCostChange = (val: string) => {
+    setCost(val);
+    costRef.current = val;
+    applyFilters(edition, product, search, type, oro, race, freq);
+  };
+
   const handleClear = () => {
     setEdition(''); setProduct(''); setSearch('');
     setType(''); setOro('all'); setRace(''); setFreq('');
+    setCost(''); costRef.current = '';
     setOwnedOnly(false); setNotOwnedOnly(false);
     setFavoritesOnly(false); setWishlistOnly(false);
     applyFilters('', '', '', '', 'all', '', '', false, false, false, false);
@@ -266,12 +302,12 @@ export default function CollectionFilters({
     };
   }, []);
 
-  const hasFilters = !!(edition || product || search || type || (type === 'Oro' && oro !== 'all') || race || freq || ownedOnly || notOwnedOnly || favoritesOnly || wishlistOnly);
+  const hasFilters = !!(edition || product || search || type || (type === 'Oro' && oro !== 'all') || race || freq || cost || ownedOnly || notOwnedOnly || favoritesOnly || wishlistOnly);
 
   return (
     <aside
       ref={panelRef}
-      className={`${styles.panel} ${isStuck ? styles.panelStuck : ''} ${isOpen ? styles.open : ''}`}
+      className={`${styles.panel} ${layout === 'bar' ? styles.panelBar : ''} ${isStuck ? styles.panelStuck : ''} ${isOpen ? styles.open : ''}`}
     >
       <div className={styles.panelHeader}>
         <span className={styles.panelTitle}>Filtros</span>
@@ -291,17 +327,47 @@ export default function CollectionFilters({
         </div>
       </div>
 
-      <div className={`${styles.panelBody} ${collapsed ? styles.panelBodyCollapsed : ''}`}>
+      <div className={`${styles.panelBody} ${collapsed ? styles.panelBodyCollapsed : ''} ${barOpen ? styles.barOpen : ''}`}>
+
+      {layout === 'bar' && leading && <div className={styles.leading}>{leading}</div>}
 
       <div className={`${styles.section} ${styles.fieldSearch}`}>
-        <label className={styles.label}>Buscar</label>
-        <input
-          type="text"
-          className={styles.searchInput}
-          placeholder="Nombre o código..."
-          value={search}
-          onChange={e => handleSearch(e.target.value)}
-        />
+        <label className={styles.label} htmlFor={`search-${layout}`}>Buscar</label>
+        {layout === 'bar' ? (
+          <div className={styles.barSearchRow}>
+            <span className={styles.barSearch}>
+              <FaSearch aria-hidden="true" />
+              <input
+                id={`search-${layout}`}
+                type="search"
+                placeholder="Buscar en tu colección"
+                value={search}
+                onChange={e => handleSearch(e.target.value)}
+              />
+            </span>
+            <button
+              type="button"
+              className={`${styles.barToggle} ${barOpen ? styles.barToggleOn : ''}`}
+              onClick={() => setBarOpen(open => !open)}
+              aria-expanded={barOpen}
+            >
+              <FaSlidersH aria-hidden="true" /> Filtros
+              {(() => {
+                const n = [edition, product, type, freq].filter(Boolean).length;
+                return n > 0 ? <span className={styles.barCount}>{n}</span> : null;
+              })()}
+            </button>
+          </div>
+        ) : (
+          <input
+            id={`search-${layout}`}
+            type="text"
+            className={styles.searchInput}
+            placeholder="Nombre o código..."
+            value={search}
+            onChange={e => handleSearch(e.target.value)}
+          />
+        )}
       </div>
 
       <div className={styles.editionRow}>
@@ -345,14 +411,43 @@ export default function CollectionFilters({
               className={`${styles.typeButton} ${type === t ? styles.typeButtonActive : ''}`}
               onClick={() => handleTypeClick(t)}
             >
-              {t}
+              {TYPE_LABELS[t] ?? t}
             </button>
           ))}
         </div>
       </div>
 
-      <div className={`${styles.raceFreqRow} ${type === 'Aliado' ? styles.raceFreqRowActive : ''}`}>
-        {type === 'Aliado' && (
+      <div className={`${styles.raceFreqRow} ${styles.raceFreqRowActive}`}>
+        <div className={`${styles.section} ${styles.fieldFreq}`}>
+          <span className={styles.label}>Frecuencia</span>
+          {layout === 'bar' ? (
+            <select
+              className={styles.select}
+              value={freq}
+              onChange={e => handleFreqChange(e.target.value)}
+              aria-label="Frecuencia"
+            >
+              <option value="">Todas</option>
+              {frequencies.map(f => <option key={f} value={f}>{frequencyLabel(f)}</option>)}
+            </select>
+          ) : (
+          <div className={styles.typeButtons}>
+            {frequencies.map(f => (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={freq === f}
+                className={`${styles.typeButton} ${freq === f ? styles.typeButtonActive : ''}`}
+                onClick={() => handleFreqChange(freq === f ? '' : f)}
+              >
+                {frequencyLabel(f)}
+              </button>
+            ))}
+          </div>
+          )}
+        </div>
+
+        {(
           <div className={`${styles.section} ${styles.fieldRace}`}>
             <label className={styles.label}>Raza</label>
             <select
@@ -383,18 +478,22 @@ export default function CollectionFilters({
           </div>
         )}
 
-        <div className={`${styles.section} ${styles.fieldFreq}`}>
-          <label className={styles.label}>Frecuencia</label>
-          <select
-            className={styles.select}
-            value={freq}
-            onChange={e => handleFreqChange(e.target.value)}
-          >
-            <option value="">Todas las frecuencias</option>
-            {frequencies.map(f => (
-              <option key={f} value={f}>{f}</option>
+        <div className={`${styles.section} ${styles.fieldCost}`}>
+          <span className={styles.label}>Coste</span>
+          <div className={styles.costButtons}>
+            {COSTS.map(k => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={cost === k}
+                aria-label={`Coste ${k}`}
+                className={`${styles.costButton} ${cost === k ? styles.typeButtonActive : ''}`}
+                onClick={() => handleCostChange(cost === k ? '' : k)}
+              >
+                {k}
+              </button>
             ))}
-          </select>
+          </div>
         </div>
       </div>
 
@@ -434,6 +533,9 @@ export default function CollectionFilters({
           </label>
         </div>
       )}
+      <button type="button" className={styles.clearAll} onClick={handleClear} disabled={!hasFilters}>
+        Limpiar filtros
+      </button>
       </div>
     </aside>
   );

@@ -5,7 +5,8 @@ import type { RoundRobinRound } from '../../utils/roundRobin';
 import { normalizePlan, samePlan, suggestPlan, type RoundPlan } from '../../utils/roundPlan';
 import {
   emptyForm,
-  raceComplete,
+  raceSides,
+  raceValid,
   rosterRaces,
   sameForm,
   tournamentSteps,
@@ -238,7 +239,7 @@ export function useTournamentAdmin(allowed: boolean | null) {
   const steps = tournamentSteps({
     hasTournament: activeId !== null,
     playerCount: rosterIds.length,
-    racesComplete: rosterIds.filter((id) => raceComplete(savedRaces[id])).length,
+    racesComplete: rosterIds.filter((id) => raceValid(savedRaces[id], raceSides(savedForm?.format ?? 'PB'))).length,
     pairingMode,
     roundCount,
     includeExtra,

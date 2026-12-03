@@ -73,36 +73,34 @@ export default function HistorySidebar(props: HistorySidebarProps) {
               className={`${styles.globalButton} ${view === 'global-standings' ? styles.activeView : ''}`}
               onClick={() => props.onOpenView('/tournament-history/0/global-standings')}
             >
-              Ranking Global
+              Ranking global
             </button>
             <button
               className={`${styles.globalButton} ${view === 'global-races' ? styles.activeView : ''}`}
               onClick={() => props.onOpenView('/tournament-history/0/global-races')}
             >
-              Razas Global
+              Razas global
             </button>
           </div>
           <div className={styles.divider} />
 
           {/* Torneos Premier Accordion */}
           <div className={styles.accordionSection}>
-            <button
-              className={styles.accordionButton}
-              onClick={props.onTogglePremier}
-            >
-              <span>Torneos Premier</span>
-              <span className={styles.arrow}>{props.premierExpanded ? '▼' : '▶'}</span>
-            </button>
-            {props.premierExpanded && (
+            <h3 className={styles.globalTitle}>Torneos Premier</h3>
+            {(
               <div className={styles.tournamentList}>
                 {props.premierYears.map(year => (
                   <div key={year} className={styles.yearGroup}>
                     <button
                       className={`${styles.yearButton} ${props.expandedYear === year ? styles.active : ''}`}
                       onClick={() => props.onToggleYear(year)}
+                      aria-expanded={props.expandedYear === year}
                     >
                       <span>{year}</span>
-                      <span className={styles.arrow}>{props.expandedYear === year ? '▼' : '▶'}</span>
+                      <span className={styles.yearCount}>
+                        {props.premierByYear[year].length} {props.premierByYear[year].length === 1 ? 'torneo' : 'torneos'}
+                        <span className={`${styles.yearChevron} ${props.expandedYear === year ? styles.yearChevronOpen : ''}`} aria-hidden="true">›</span>
+                      </span>
                     </button>
                     {props.expandedYear === year && (
                       <div className={styles.yearTournaments}>
@@ -112,7 +110,13 @@ export default function HistorySidebar(props: HistorySidebarProps) {
                               className={`${styles.tournamentButton} ${selectedTournament?.id === tournament.id ? styles.active : ''}`}
                               onClick={() => props.onTournamentClick(tournament)}
                             >
-                              {tournament.month} - {tournament.name}
+                              <span className={styles.tMonth}>{tournament.month.slice(0, 3)}</span>
+                              <span className={styles.tName}>{tournament.name}</span>
+                              {tournament.format && (
+                                <span className={`${styles.tFormat} ${tournament.format === 'PB' ? styles.tFormatPb : tournament.format === 'FX' ? styles.tFormatFx : ''}`}>
+                                  {tournament.format === 'PBFX' ? 'PB+FX' : tournament.format}
+                                </span>
+                              )}
                             </button>
                             {expandedTournament === tournament.id && (
                               <div className={styles.viewOptions}>
@@ -133,14 +137,8 @@ export default function HistorySidebar(props: HistorySidebarProps) {
 
           {/* Eventos Especiales Accordion */}
           <div className={styles.accordionSection}>
-            <button
-              className={styles.accordionButton}
-              onClick={props.onToggleSpecial}
-            >
-              <span>Eventos Especiales</span>
-              <span className={styles.arrow}>{props.specialExpanded ? '▼' : '▶'}</span>
-            </button>
-            {props.specialExpanded && (
+            <h3 className={styles.globalTitle}>Eventos Especiales</h3>
+            {(
               !props.hasSpecialEvents ? (
                 <div className={styles.emptySection}>
                   <p>No hay eventos especiales registrados</p>
@@ -152,9 +150,13 @@ export default function HistorySidebar(props: HistorySidebarProps) {
                       <button
                         className={`${styles.yearButton} ${props.expandedSpecialYear === year ? styles.active : ''}`}
                         onClick={() => props.onToggleSpecialYear(year)}
+                        aria-expanded={props.expandedSpecialYear === year}
                       >
                         <span>{year}</span>
-                        <span className={styles.arrow}>{props.expandedSpecialYear === year ? '▼' : '▶'}</span>
+                        <span className={styles.yearCount}>
+                          {props.specialByYear[year].length} {props.specialByYear[year].length === 1 ? 'torneo' : 'torneos'}
+                          <span className={`${styles.yearChevron} ${props.expandedSpecialYear === year ? styles.yearChevronOpen : ''}`} aria-hidden="true">›</span>
+                        </span>
                       </button>
                       {props.expandedSpecialYear === year && (
                         <div className={styles.yearTournaments}>
@@ -164,7 +166,13 @@ export default function HistorySidebar(props: HistorySidebarProps) {
                                 className={`${styles.tournamentButton} ${selectedTournament?.id === tournament.id ? styles.active : ''}`}
                                 onClick={() => props.onSpecialEventClick(tournament)}
                               >
-                                {tournament.month} - {tournament.name}
+                                <span className={styles.tMonth}>{tournament.month.slice(0, 3)}</span>
+                              <span className={styles.tName}>{tournament.name}</span>
+                              {tournament.format && (
+                                <span className={`${styles.tFormat} ${tournament.format === 'PB' ? styles.tFormatPb : tournament.format === 'FX' ? styles.tFormatFx : ''}`}>
+                                  {tournament.format === 'PBFX' ? 'PB+FX' : tournament.format}
+                                </span>
+                              )}
                               </button>
                               {expandedTournament === tournament.id && (
                                 <div className={styles.viewOptions}>

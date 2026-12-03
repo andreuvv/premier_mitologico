@@ -1,45 +1,39 @@
 import type { PublicDeck } from '../../hooks/useUserDecks';
-import { getSubformatLabel } from '../../utils/deckSubformatLabel';
-import { editionLabelForDeck, formatLabelFor } from './deckHomeUtils';
-import { DeckCover, DeckDates } from './DeckCardParts';
-import styles from '../DeckBuilderHomePage.module.css';
+import { DeckCardBody } from './DeckCardParts';
+import { deckDateLine, editionLabelForDeck } from './deckHomeUtils';
+import styles from './DeckHome.module.css';
 
-/** A deck in "Explorar": author, tags and a link to the viewer when public. */
+/** A public deck in "Explorar": author and a button to open it. */
 export default function ExploreDeckCard({ deck, onView }: { deck: PublicDeck; onView: () => void }) {
-  const formatTagClass = deck.format === 'fx' ? styles.deckCardTagFormatFx : styles.deckCardTagFormatPb;
-  const editionLabel = editionLabelForDeck(deck);
+  const edition = editionLabelForDeck(deck);
+  const byline = (
+    <>
+      <span className={styles.author}>@{deck.authorName}</span>
+      {edition && <> · {edition}</>}
+      {' · '}
+      {deckDateLine(deck.created_at, deck.updated_at)}
+    </>
+  );
   return (
-    <div className={styles.deckCard}>
-      <DeckCover deck={deck} />
-      <div className={styles.deckCardHeader}>
-        <h3 className={styles.deckCardName}>{deck.name}</h3>
-        <span className={styles.exploreAuthor}>@{deck.authorName}</span>
-      </div>
-      <div className={styles.deckCardMeta}>
-        <span className={`${styles.deckCardTag} ${formatTagClass}`}>{formatLabelFor(deck)}</span>
-        <span className={`${styles.deckCardTag} ${formatTagClass}`}>{getSubformatLabel(deck.subformat)}</span>
-        {deck.is_draft && (
-          <span className={`${styles.deckCardTag} ${styles.deckCardTagDraft}`}>
-            Borrador
-          </span>
-        )}
-        {deck.race && <span className={`${styles.deckCardTag} ${styles.deckCardTagRace}`}>{deck.race}</span>}
-        {editionLabel && (
-          <span className={`${styles.deckCardTag} ${styles.deckCardTagEdition}`}>
-            {editionLabel}
-          </span>
-        )}
-      </div>
-      <div className={styles.deckCardActions}>
+    <li className={styles.card}>
+      {deck.is_public ? (
+        <button type="button" className={styles.cardOpen} onClick={onView} aria-label={`Ver mazo ${deck.name}`}>
+          <DeckCardBody deck={deck} byline={byline} />
+        </button>
+      ) : (
+        <div className={styles.cardOpen}>
+          <DeckCardBody deck={deck} byline={byline} showPrivate />
+        </div>
+      )}
+      <div className={styles.cardActions}>
         {deck.is_public ? (
-          <button className={styles.deckViewBtn} onClick={onView}>
-            👁 Ver Mazo
+          <button type="button" className={styles.editButton} onClick={onView}>
+            Ver mazo
           </button>
         ) : (
-          <span className={styles.privateDeckLabel}>Mazo Privado</span>
+          <span className={styles.privateNote}>Mazo privado</span>
         )}
       </div>
-      <DeckDates deck={deck} />
-    </div>
+    </li>
   );
 }

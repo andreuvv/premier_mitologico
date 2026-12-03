@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CollectionCard, CollectionFormat } from '../../types/collection';
 import { canonicalEditionNames } from '../../utils/editionName';
-import { CARDS_PER_PAGE, OroFilter, filterBrowserCards } from './deckEditorUtils';
+import { CARDS_PER_PAGE, OroFilter, filterBrowserCards, normalizeStr } from './deckEditorUtils';
 
 /**
  * Filter, option and pagination state for the editor's card browser.
@@ -12,7 +12,15 @@ export function useCardBrowserFilters(
   format: CollectionFormat,
   showEditionBrowserFilter: boolean,
   isCardVisible: (card: CollectionCard) => boolean,
+  options: {
+    /** Cards of this race are listed first. */
+    race?: string;
+    /** Enables "Solo de mi carpeta". */
+    isOwned?: (card: CollectionCard) => boolean;
+  } = {},
 ) {
+  const { race, isOwned } = options;
+  const [onlyOwned, setOnlyOwned] = useState(false);
   const [search, setSearch] = useState('');
   const [editionFilter, setEditionFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
@@ -25,19 +33,22 @@ export function useCardBrowserFilters(
   // Reset page when filters change
   useEffect(() => {
     setPage(1);
-  }, [search, editionFilter, typeFilter, oroFilter, frequencyFilter, costFilter, attackFilter]);
+  }, [search, editionFilter, typeFilter, oroFilter, frequencyFilter, costFilter, attackFilter, onlyOwned]);
 
   useEffect(() => {
     if (!showEditionBrowserFilter) setEditionFilter('');
   }, [showEditionBrowserFilter]);
 
-  const filteredCards = useMemo(
-    () =>
-      filterBrowserCards(allCards.filter(isCardVisible), format, {
-        search, editionFilter, typeFilter, oroFilter, frequencyFilter, costFilter, attackFilter,
-      }),
-    [allCards, search, editionFilter, format, typeFilter, oroFilter, frequencyFilter, costFilter, attackFilter, isCardVisible],
-  );
+  const filteredCards = useMemo(() => {
+    const visible = allCards.filter((card) => isCardVisible(card) && (!onlyOwned || !isOwned || isOwned(card)));
+    const cards = filterBrowserCards(visible, format, {
+      search, editionFilter, typeFilter, oroFilter, frequencyFilter, costFilter, attackFilter,
+    });
+    if (!race) return cards;
+    const wanted = normalizeStr(race);
+    const ofRace = (card: CollectionCard) => (card.race ?? []).some((r) => normalizeStr(r) === wanted);
+    return [...cards.filter(ofRace), ...cards.filter((card) => !ofRace(card))];
+  }, [allCards, search, editionFilter, format, typeFilter, oroFilter, frequencyFilter, costFilter, attackFilter, isCardVisible, onlyOwned, isOwned, race]);
 
   const totalPages = Math.max(1, Math.ceil(filteredCards.length / CARDS_PER_PAGE));
   const paginatedCards = filteredCards.slice(
@@ -97,6 +108,7 @@ export function useCardBrowserFilters(
     frequencyFilter, setFrequencyFilter,
     costFilter, setCostFilter,
     attackFilter, setAttackFilter,
+    onlyOwned, setOnlyOwned,
     page, setPage, totalPages,
     filteredCards, paginatedCards,
     browserEditionOptions, costOptions, frequencyOptions, attackOptions,

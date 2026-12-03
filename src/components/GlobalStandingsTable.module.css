@@ -26,6 +26,7 @@
   text-align: center;
   color: var(--beige);
   opacity: 0.8;
+  border: 1px solid var(--cx-border);
 }
 
 .tableContainer {
@@ -38,6 +39,7 @@
   background: var(--dark-brown);
   border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--cx-border);
 }
 
 .globalStandingsTable {
@@ -48,7 +50,7 @@
 }
 
 .globalStandingsTable thead {
-  background: linear-gradient(135deg, var(--petrol-blue) 0%, var(--sage-green) 100%);
+  background: var(--cx-surface-2);
   color: var(--beige);
 }
 
@@ -79,31 +81,31 @@
 }
 
 .globalStandingsTable tbody tr:hover {
-  background-color: #3a3a3a;
+  background-color: var(--cx-surface-2);
 }
 
 .goldMedalRow {
-  background-color: rgba(212, 175, 55, 0.3);
+  background-color: rgba(212, 175, 55, 0.13);
 }
 
 .goldMedalRow:hover {
-  background-color: rgba(212, 175, 55, 0.4);
+  background-color: rgba(212, 175, 55, 0.2);
 }
 
 .silverMedalRow {
-  background-color: rgba(192, 192, 192, 0.28);
+  background-color: rgba(192, 192, 192, 0.13);
 }
 
 .silverMedalRow:hover {
-  background-color: rgba(192, 192, 192, 0.38);
+  background-color: rgba(192, 192, 192, 0.2);
 }
 
 .bronzeMedalRow {
-  background-color: rgba(205, 127, 50, 0.28);
+  background-color: rgba(205, 127, 50, 0.13);
 }
 
 .bronzeMedalRow:hover {
-  background-color: rgba(205, 127, 50, 0.38);
+  background-color: rgba(205, 127, 50, 0.2);
 }
 
 .positionColumn {

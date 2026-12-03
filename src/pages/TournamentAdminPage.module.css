@@ -186,6 +186,7 @@
   height: 3px;
   border-radius: 0 0 3px 3px;
   background: var(--ocher);
+  color: var(--cx-bg);
 }
 
 .navDot {
@@ -197,6 +198,7 @@
   border-radius: 50%;
   background: var(--ocher);
   box-shadow: 0 0 0 2px #1a1613;
+  color: var(--cx-bg);
 }
 
 /* ── Content blocks ─────────────────────────────────────────────────────── */
@@ -247,7 +249,7 @@
   border-radius: 999px;
   background: rgba(214, 156, 65, 0.18);
   color: var(--ocher);
-  font-family: 'Roboto', sans-serif;
+  font-family: var(--cx-font-body);
   font-size: 0.8rem;
   vertical-align: middle;
 }
@@ -406,8 +408,8 @@
 }
 
 .playerOn {
-  border-color: rgba(126, 164, 112, 0.6);
-  background: rgba(126, 164, 112, 0.14);
+  border-color: rgba(214, 156, 65, 0.6);
+  background: rgba(214, 156, 65, 0.14);
   color: var(--beige);
 }
 
@@ -427,6 +429,7 @@
 .playerOn .playerCheck {
   border-color: var(--sage-green);
   background: var(--sage-green);
+  color: var(--cx-bg);
 }
 
 /* Stepper and switch rows */
@@ -496,7 +499,9 @@
   transition: transform 0.15s ease;
 }
 
-.page .switch:checked { background: var(--sage-green); }
+.page .switch:checked { background: var(--sage-green);
+  color: var(--cx-bg);
+}
 .page .switch:checked::after { transform: translateX(20px); }
 
 /* ── Buttons ────────────────────────────────────────────────────────────── */
@@ -587,7 +592,7 @@
 .progressFill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--ocher), var(--sage-green));
+  background: var(--cx-accent);
   transition: width 0.3s ease;
 }
 
@@ -617,7 +622,7 @@
   white-space: nowrap;
 }
 
-.tagOk { background: rgba(126, 164, 112, 0.18); color: #a9cd9b; }
+.tagOk { background: rgba(214, 156, 65, 0.18); color: #a9cd9b; }
 .tagPending { background: rgba(234, 221, 207, 0.08); color: var(--muted); }
 .tagChanged { background: rgba(214, 156, 65, 0.2); color: var(--ocher); }
 .tagMissing { background: rgba(201, 67, 56, 0.18); color: #f08d84; }
@@ -882,7 +887,7 @@
 }
 
 .checklist li .link { margin-left: auto; }
-.checkOk > span:first-child { background: rgba(126, 164, 112, 0.2); color: #a9cd9b; }
+.checkOk > span:first-child { background: rgba(214, 156, 65, 0.2); color: #a9cd9b; }
 .checkTodo > span:first-child { background: rgba(214, 156, 65, 0.2); color: var(--ocher); }
 
 .standings { gap: 0.35rem; }
@@ -965,7 +970,7 @@
   padding: 0.65rem 0.6rem 0.65rem 1rem;
   border-radius: 12px;
   background: #2c3a28;
-  border: 1px solid rgba(126, 164, 112, 0.6);
+  border: 1px solid rgba(214, 156, 65, 0.6);
   color: var(--beige);
   font-weight: 600;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);

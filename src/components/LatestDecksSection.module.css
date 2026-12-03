@@ -12,6 +12,7 @@
   flex-direction: column;
   gap: 0.75rem;
   container-type: inline-size;
+  border: 1px solid var(--cx-border);
 }
 
 .header {
@@ -160,26 +161,26 @@
 }
 
 .deckCardTagEdition {
-  background: rgba(75, 139, 163, 0.12);
-  border-color: rgba(75, 139, 163, 0.4);
+  background: rgba(143, 198, 222, 0.12);
+  border-color: rgba(143, 198, 222, 0.4);
   color: #a8d4e8;
 }
 
 .deckCardTagFormatPb {
-  background: rgba(214, 156, 65, 0.12);
-  border-color: rgba(214, 156, 65, 0.3);
-  color: var(--ocher);
+  background: rgba(143, 198, 222, 0.12);
+  border-color: rgba(143, 198, 222, 0.3);
+  color: var(--cx-pb);
 }
 
 .deckCardTagFormatFx {
-  background: rgba(201, 67, 56, 0.13);
-  border-color: rgba(201, 67, 56, 0.42);
+  background: rgba(242, 172, 138, 0.13);
+  border-color: rgba(242, 172, 138, 0.42);
   color: #efb2ac;
 }
 
 .deckCardTagRace {
-  background: rgba(126, 164, 112, 0.16);
-  border-color: rgba(126, 164, 112, 0.45);
+  background: rgba(214, 156, 65, 0.16);
+  border-color: rgba(214, 156, 65, 0.45);
   color: #b7d3ab;
 }
 
@@ -193,8 +194,8 @@
 
 .deckViewBtn {
   flex: 1;
-  background: rgba(75, 139, 163, 0.12);
-  border: 1px solid var(--petrol-blue);
+  background: rgba(143, 198, 222, 0.12);
+  border: 1px solid var(--cx-border-strong);
   color: #a8d4e8;
   border-radius: 6px;
   padding: 0.4rem 0.75rem;
@@ -205,7 +206,7 @@
 }
 
 .deckViewBtn:hover {
-  background: rgba(75, 139, 163, 0.28);
+  background: rgba(143, 198, 222, 0.28);
 }
 
 .deckDateBlock {

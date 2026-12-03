@@ -1,0 +1,153 @@
+/* Mi carpeta: summary tiles and the "Mostrar" filter. The rest comes from CollectionPage.module.css. */
+
+.tiles {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tile {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--cx-surface);
+  border: 1px solid var(--cx-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--cx-text);
+  text-align: left;
+}
+
+.tileButton {
+  font: inherit;
+  cursor: pointer;
+}
+
+.tileButton:hover { border-color: var(--cx-accent); }
+
+.tileLabel {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cx-muted-2);
+}
+
+.tileValue {
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tileOf {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cx-muted-2);
+}
+
+.tileSub {
+  font-size: 13px;
+  color: var(--cx-muted-2);
+}
+
+.tileButton .tileSub { color: var(--cx-accent-text); }
+
+.progress {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--cx-surface-2);
+  overflow: hidden;
+}
+
+.progressPb,
+.progressFx {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.progressPb { background: var(--cx-pb); }
+.progressFx { background: var(--cx-fx); }
+
+.segments {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--cx-border-strong);
+  background: transparent;
+  color: var(--cx-muted);
+  font: 600 14px var(--cx-font-body);
+  cursor: pointer;
+}
+
+.segment[aria-pressed='true'] {
+  border-color: var(--cx-accent);
+  background: var(--cx-accent-bg);
+  color: var(--cx-accent-text);
+}
+
+.segmentCount {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.empty {
+  margin: 0;
+  padding: 32px 16px;
+  border-radius: 14px;
+  border: 1px dashed var(--cx-border-strong);
+  text-align: center;
+  color: var(--cx-muted);
+  line-height: 1.5;
+}
+
+.signedOut {
+  padding: 48px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .tile {
+    padding: 12px 14px;
+    gap: 4px;
+  }
+
+  .tileLabel { font-size: 11px; }
+  .tileValue { font-size: 22px; }
+  .progress { height: 5px; }
+  .hideOnPhone { display: none; }
+
+  .segment {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  /* Search and the Filtros button share a row. */
+  .tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .tools > :last-child:not(:nth-child(2)) { grid-column: 1 / -1; }
+}

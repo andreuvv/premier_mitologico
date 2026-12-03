@@ -53,9 +53,9 @@
   overflow-y: auto;
   padding: 0.75rem;
   background:
-    linear-gradient(180deg, rgba(126, 164, 112, 0.16), transparent 90px),
+    linear-gradient(180deg, rgba(214, 156, 65, 0.16), transparent 90px),
     var(--coal-grey);
-  border: 1px solid rgba(126, 164, 112, 0.28);
+  border: 1px solid rgba(214, 156, 65, 0.28);
   border-radius: 16px;
 }
 
@@ -105,7 +105,7 @@
   border: none;
   border-radius: 999px;
   cursor: pointer;
-  font-family: 'Roboto', sans-serif;
+  font-family: var(--cx-font-body);
   font-weight: 700;
 }
 
@@ -143,7 +143,7 @@
   color: var(--beige);
   text-align: left;
   cursor: pointer;
-  font-family: 'Roboto', sans-serif;
+  font-family: var(--cx-font-body);
   border-radius: 10px;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -179,7 +179,7 @@
 .viewButton:hover,
 .accordionButton:hover,
 .globalButton:hover {
-  background-color: rgba(126, 164, 112, 0.12);
+  background-color: rgba(214, 156, 65, 0.12);
 }
 
 .yearButton.active,
@@ -207,7 +207,7 @@
   gap: 0.15rem;
   margin: 0.2rem 0 0.45rem 0.85rem;
   padding-left: 0.7rem;
-  border-left: 2px solid rgba(75, 139, 163, 0.45);
+  border-left: 2px solid rgba(143, 198, 222, 0.45);
 }
 
 .tournamentItem {
@@ -300,6 +300,7 @@
   background: var(--dark-brown);
   border-radius: 8px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--cx-border);
 }
 
 .standingsTable {
@@ -308,33 +309,36 @@
 }
 
 .standingsTable thead {
-  background: linear-gradient(135deg, var(--petrol-blue) 0%, var(--sage-green) 100%);
+  background: var(--cx-surface-2);
   color: var(--beige);
 }
 
 .standingsTable th {
-  padding: 1rem 0.5rem;
+  padding: 10px 6px;
   text-align: center;
-  font-weight: 600;
-  font-size: 0.9rem;
+  font-weight: 700;
+  font-size: 0.68rem;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.04em;
+  color: var(--cx-muted-2);
+  line-height: 1.25;
 }
 
 .standingsTable td {
-  padding: 1rem 0.5rem;
+  padding: 10px 6px;
   text-align: center;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
   color: var(--beige);
 }
 
 .standingsTable tbody tr {
-  border-bottom: 1px solid #4a4a4a;
+  border-top: 1px solid var(--cx-border);
   transition: background-color 0.2s ease;
 }
 
 .standingsTable tbody tr:hover {
-  background-color: #3a3a3a;
+  background-color: var(--cx-surface-2);
 }
 
 .standingsTable tbody tr.topThree {
@@ -396,7 +400,7 @@
 }
 
 .globalStandingsTable thead {
-  background: linear-gradient(135deg, var(--petrol-blue) 0%, var(--sage-green) 100%);
+  background: var(--cx-surface-2);
   color: var(--beige);
 }
 
@@ -417,37 +421,37 @@
 }
 
 .globalStandingsTable tbody tr {
-  border-bottom: 1px solid #4a4a4a;
+  border-top: 1px solid var(--cx-border);
   transition: background-color 0.2s ease;
 }
 
 .globalStandingsTable tbody tr:hover {
-  background-color: #3a3a3a;
+  background-color: var(--cx-surface-2);
 }
 
 /* Medal row highlights */
 .goldMedalRow {
-  background-color: rgba(212, 175, 55, 0.3);
+  background-color: rgba(212, 175, 55, 0.13);
 }
 
 .goldMedalRow:hover {
-  background-color: rgba(212, 175, 55, 0.4);
+  background-color: rgba(212, 175, 55, 0.2);
 }
 
 .silverMedalRow {
-  background-color: rgba(192, 192, 192, 0.28);
+  background-color: rgba(192, 192, 192, 0.13);
 }
 
 .silverMedalRow:hover {
-  background-color: rgba(192, 192, 192, 0.38);
+  background-color: rgba(192, 192, 192, 0.2);
 }
 
 .bronzeMedalRow {
-  background-color: rgba(205, 127, 50, 0.28);
+  background-color: rgba(205, 127, 50, 0.13);
 }
 
 .bronzeMedalRow:hover {
-  background-color: rgba(205, 127, 50, 0.38);
+  background-color: rgba(205, 127, 50, 0.2);
 }
 
 .positionColumn {
@@ -514,7 +518,7 @@
 }
 
 .pointsColumn {
-  background-color: #3a3a3a;
+  background-color: var(--cx-surface-2);
   font-weight: 700;
   font-size: 1.05rem;
   color: var(--ocher);
@@ -614,6 +618,7 @@
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   overflow: hidden;
+  border: 1px solid var(--cx-border);
 }
 
 .roundSummary {
@@ -628,7 +633,7 @@
 }
 
 .roundSummary:hover {
-  background-color: var(--petrol-blue);
+  background-color: var(--cx-surface-3);
 }
 
 .roundTitle {
@@ -769,7 +774,7 @@
     z-index: 20;
     padding: 0.7rem;
     background-color: var(--coal-grey);
-    border: 1px solid rgba(126, 164, 112, 0.28);
+    border: 1px solid rgba(214, 156, 65, 0.28);
     border-radius: 14px;
   }
 
@@ -982,4 +987,358 @@
 .playerLink:hover {
   color: var(--petrol-blue);
   text-decoration: underline;
+}
+
+/* Tabla final como tarjetas cuando no cabe (sin scroll horizontal) */
+@media (max-width: 1100px) {
+  .tableContainer {
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .standingsTable thead {
+    display: none;
+  }
+
+  .standingsTable,
+  .standingsTable tbody {
+    display: block;
+  }
+
+  .standingsTable tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .standingsTable tbody tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid var(--cx-border);
+    border-radius: 14px;
+    background: var(--cx-surface);
+  }
+
+  .standingsTable tbody tr.topThree {
+    border-color: var(--cx-border-strong);
+  }
+
+  .standingsTable td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--cx-surface-2);
+    text-align: left;
+    font-size: 0.85rem;
+    min-width: 0;
+  }
+
+  .standingsTable td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--cx-muted-2);
+    overflow-wrap: anywhere;
+  }
+
+  .standingsTable td.recordCell {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+
+  .standingsTable td.recordCell::before {
+    flex-basis: 100%;
+  }
+
+  .standingsTable td.posColumn,
+  .standingsTable td.nameColumn {
+    background: transparent;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .standingsTable td.nameColumn {
+    grid-column: span 3;
+  }
+}
+
+/* ── Rediseño «Codex nocturno» ─────────────────────────────────────────── */
+
+.page {
+  padding-top: 8px;
+}
+
+.pageHeader {
+  display: none;
+}
+
+.layout {
+  gap: 28px;
+}
+
+.sidebar {
+  top: calc(var(--header-height) + 16px);
+  max-height: calc(100vh - var(--header-height) - 32px);
+  padding: 14px;
+  background: var(--cx-surface-1);
+  border: 1px solid var(--cx-border);
+}
+
+.sidebar::before {
+  content: 'Historial';
+  display: block;
+  padding: 0 10px 8px;
+  font-family: var(--cx-font-title);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--cx-text);
+}
+
+.tournamentButton {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  text-align: left;
+}
+
+.tMonth {
+  flex: none;
+  width: 30px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cx-muted-2);
+}
+
+.tName {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.tFormat {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--cx-surface-2);
+  color: var(--cx-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tFormatPb {
+  background: var(--cx-pb-bg);
+  color: var(--cx-pb);
+}
+
+.tFormatFx {
+  background: var(--cx-fx-bg);
+  color: var(--cx-fx);
+}
+
+.tournamentButton.active,
+.tournamentButton.active:hover {
+  background: var(--cx-accent-bg) !important;
+  color: var(--cx-accent-text) !important;
+}
+
+.tournamentButton.active .tMonth {
+  color: var(--cx-accent-text);
+}
+
+/* Las secciones del torneo ahora son pestañas en la cabecera */
+.viewOptions {
+  display: none !important;
+}
+
+.content {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.articleBar {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.articleTitle {
+  font-family: var(--cx-font-title);
+  font-size: 36px;
+  color: var(--cx-text);
+}
+
+.historySwitch {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .sidebar::before {
+    display: none;
+  }
+
+  .mobileHeader {
+    position: static;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+
+  .historySwitch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 6px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--cx-border-strong);
+    background: var(--cx-surface);
+    color: var(--cx-text);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .historySwitchText {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .historySwitchLabel {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cx-muted-2);
+  }
+
+  .historySwitchName {
+    font-weight: 700;
+    font-size: 15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .historySwitchAction {
+    flex: none;
+    color: var(--cx-accent-text);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .overlay {
+    z-index: 1099;
+    background-color: rgba(8, 7, 6, 0.7);
+  }
+
+  .sidebar {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1100;
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 64px);
+    padding: 12px 14px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+    border: 0;
+    border-top: 1px solid var(--cx-border-strong);
+    background: #1f1c18;
+    transform: translateY(105%);
+  }
+
+  .sidebarOpen {
+    transform: translateY(0);
+  }
+
+  .closeSidebar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .articleTitle {
+    font-size: 28px;
+  }
+}
+
+/* Barra lateral como en la propuesta: secciones fijas y años con su cantidad */
+.yearCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cx-muted-2);
+}
+
+.yearChevron {
+  display: inline-block;
+  font-size: 16px;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+
+.yearChevronOpen {
+  transform: rotate(90deg);
+}
+
+.sidebar .globalTitle {
+  margin: 14px 4px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cx-muted-2);
+}
+
+.sidebar .globalSection .globalTitle {
+  margin-top: 0;
+}
+
+.sidebar .divider,
+.sidebar .arrow {
+  display: none;
+}
+
+.sidebar .globalButton.activeView,
+.sidebar .tournamentButton.active {
+  background: var(--cx-accent-bg);
+  color: var(--cx-accent-text);
+  border-color: transparent;
+}
+
+.sidebar .yearButton,
+.sidebar .yearButton.active {
+  background: transparent;
+  color: var(--cx-text);
+  font-weight: 700;
+}
+
+.sidebar .yearTournaments,
+.sidebar .tournamentList {
+  margin: 2px 0 6px;
+  padding-left: 0;
+  border-left: 0;
+}
+
+.raceBarsList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }

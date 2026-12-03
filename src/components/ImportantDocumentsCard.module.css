@@ -6,6 +6,7 @@
   flex-direction: column;
   gap: 1.5rem;
   transition: all 0.3s ease;
+  border: 1px solid var(--cx-border);
 }
 
 .card:hover {
@@ -203,7 +204,7 @@
   align-items: center;
   gap: 0.5rem;
   color: var(--beige);
-  font-family: 'Roboto', sans-serif;
+  font-family: var(--cx-font-body);
   font-size: 0.95rem;
   line-height: 1.4;
   font-weight: 400;

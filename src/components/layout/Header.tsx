@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  FaHome, FaClipboardList, FaBan, FaGamepad, FaHammer, FaTrophy, FaHistory,
-  FaUser, FaBlog, FaBook, FaSignInAlt, FaSignOutAlt, FaChartPie, FaChevronDown, FaUsers,
-  FaExchangeAlt,
+  FaHome, FaBan, FaBook, FaLayerGroup, FaExchangeAlt, FaThLarge, FaFolderOpen,
+  FaUsers, FaTrophy, FaHistory, FaUserFriends, FaInfoCircle, FaBlog, FaTools,
+  FaChevronDown, FaTimes, FaBars, FaArrowLeft,
 } from 'react-icons/fa';
 import { useActiveTournamentCard } from '../../hooks/useActiveTournamentCard';
 import { useAuth } from '../../hooks/useAuth';
@@ -12,36 +14,45 @@ import { fixtureAPI } from '../../services/fixtureAPI';
 import AuthModal from '../auth/AuthModal';
 import styles from './Header.module.css';
 
+type NavItem = {
+  to: string;
+  label: string;
+  icon: ReactNode;
+  match: (pathname: string) => boolean;
+  badge?: string;
+  requiresUser?: boolean;
+};
+
+const startsWithAny = (pathname: string, prefixes: string[]) =>
+  prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+
+const isCommunityPath = (pathname: string) =>
+  startsWithAny(pathname, [
+    '/mitoxicos', '/torneo-premier', '/fixture', '/standings', '/players',
+    '/tournament-history', '/tournament-info', '/admin/torneo', '/blog',
+  ]);
+
 const Header = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [accountDrawerOpen, setAccountDrawerOpen] = useState(false);
-  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-  const [cartasHovered, setCartasHovered] = useState(false);
-  const [mitoxicosHovered, setMitoxicosHovered] = useState(false);
+  const { pathname } = location;
+  const { user, signOut, loading: authLoading } = useAuth();
+  const [menuSheet, setMenuSheet] = useState<'menu' | 'account' | null>(null);
+  const [communityOpen, setCommunityOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const [premierPlayerName, setPremierPlayerName] = useState<string | null>(null);
   const [premierPlayerId, setPremierPlayerId] = useState<number | null>(null);
-  const accountMenuRef = useRef<HTMLDivElement>(null);
+  const communityRef = useRef<HTMLDivElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const { tournament: activeTournament } = useActiveTournamentCard();
   const monthYear = activeTournament?.monthYear ?? '';
 
-  const isMitoxicosActive =
-    location.pathname === '/mitoxicos'
-    || location.pathname.startsWith('/mitoxicos/')
-    || location.pathname === '/torneo-premier'
-    || location.pathname.startsWith('/torneo-premier/')
-    || location.pathname === '/fixture'
-    || location.pathname === '/standings'
-    || location.pathname.startsWith('/players')
-    || location.pathname.startsWith('/tournament-history')
-    || location.pathname === '/tournament-info'
-    || location.pathname.startsWith('/admin/torneo');
-
+  const inCommunity = isCommunityPath(pathname);
   const username = user?.user_metadata?.username ?? user?.email?.split('@')[0] ?? 'Usuario';
+  const initial = username.trim().charAt(0).toUpperCase() || '?';
 
   useEffect(() => {
     if (!user) {
@@ -80,496 +91,345 @@ const Header = () => {
     return () => { cancelled = true; };
   }, [user]);
 
-  useEffect(() => {
-    if (!accountMenuOpen) return;
+  const closeAll = useCallback(() => {
+    setMenuSheet(null);
+    setCommunityOpen(false);
+    setAccountOpen(false);
+  }, []);
 
-    const handleClickOutside = (event: MouseEvent) => {
-      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target as Node)) {
-        setAccountMenuOpen(false);
+  // Cerrar menús al cambiar de página
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname);
+    setMenuSheet(null);
+    setCommunityOpen(false);
+    setAccountOpen(false);
+  }
+
+  // Cerrar desplegables al hacer clic fuera o con Escape
+  useEffect(() => {
+    if (!communityOpen && !accountOpen) return;
+
+    const handleClick = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (communityOpen && communityRef.current && !communityRef.current.contains(target)) setCommunityOpen(false);
+      if (accountOpen && accountRef.current && !accountRef.current.contains(target)) setAccountOpen(false);
+    };
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setCommunityOpen(false);
+        setAccountOpen(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [accountMenuOpen]);
+    document.addEventListener('mousedown', handleClick);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [communityOpen, accountOpen]);
 
-  const closeAccountMenus = useCallback(() => {
-    setAccountMenuOpen(false);
-    setAccountDrawerOpen(false);
-  }, []);
+  // Panel inferior (celular): bloquear scroll, Escape y foco
+  useEffect(() => {
+    if (!menuSheet) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuSheet(null);
+    };
+    document.addEventListener('keydown', handleKey);
+    sheetRef.current?.querySelector<HTMLElement>('button, a')?.focus();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [menuSheet]);
 
   const handleSignOutClick = () => {
-    closeAccountMenus();
-    setMobileMenuOpen(false);
+    closeAll();
     setSignOutConfirmOpen(true);
   };
 
   const handleStatsClick = () => {
     if (!premierPlayerName) return;
-    closeAccountMenus();
-    setMobileMenuOpen(false);
+    closeAll();
     navigate(`/players/${encodeURIComponent(premierPlayerName)}`);
   };
 
-  const mitoxicosNavItem = (
-    <div
-      className={`${styles.cartasNavItem} ${styles.mitoxicosNavDesktop}`}
-      onMouseEnter={() => setMitoxicosHovered(true)}
-      onMouseLeave={() => setMitoxicosHovered(false)}
-    >
-      {user ? (
-        <Link
-          to="/mitoxicos"
-          className={isMitoxicosActive ? styles.active : ''}
-        >
-          <FaUsers className={styles.icon} />
-          Mitoxicos
-          <FaChevronDown className={styles.chevron} />
-        </Link>
-      ) : (
-        <span className={styles.navDisabledItem} data-tooltip="Inicia Sesión para acceder">
-          <FaUsers className={styles.icon} />
-          Mitoxicos
-          <FaChevronDown className={styles.chevron} />
-        </span>
-      )}
-      {mitoxicosHovered && (
-        <div className={styles.cartasDropdown}>
-          {user ? (
-            <Link to="/mitoxicos" className={styles.cartasDropdownItem} onClick={() => setMitoxicosHovered(false)}>
-              <FaUsers className={styles.icon} />
-              Mitoxicos
-            </Link>
-          ) : (
-            <button className={`${styles.cartasDropdownItem} ${styles.cartasDropdownDisabled}`} disabled>
-              <FaUsers className={styles.icon} />
-              Mitoxicos
-            </button>
-          )}
-          {user ? (
-            <Link to="/torneo-premier" className={styles.cartasDropdownItem} onClick={() => setMitoxicosHovered(false)}>
-              <FaTrophy className={styles.icon} />
-              Torneo Premier
-              {monthYear && <span className={styles.badge}>{monthYear}</span>}
-            </Link>
-          ) : (
-            <button className={`${styles.cartasDropdownItem} ${styles.cartasDropdownDisabled}`} disabled>
-              <FaTrophy className={styles.icon} />
-              Torneo Premier
-            </button>
-          )}
-          {user ? (
-            <Link to="/players" className={styles.cartasDropdownItem} onClick={() => setMitoxicosHovered(false)}>
-              <FaUser className={styles.icon} />
-              Jugadores
-            </Link>
-          ) : (
-            <button className={`${styles.cartasDropdownItem} ${styles.cartasDropdownDisabled}`} disabled>
-              <FaUser className={styles.icon} />
-              Jugadores
-            </button>
-          )}
-          {user ? (
-            <Link to="/tournament-history" className={styles.cartasDropdownItem} onClick={() => setMitoxicosHovered(false)}>
-              <FaHistory className={styles.icon} />
-              Historial
-            </Link>
-          ) : (
-            <button className={`${styles.cartasDropdownItem} ${styles.cartasDropdownDisabled}`} disabled>
-              <FaHistory className={styles.icon} />
-              Historial
-            </button>
-          )}
-          {user && premierPlayerId === 1 && (
-            <Link to="/admin/torneo" className={styles.cartasDropdownItem} onClick={() => setMitoxicosHovered(false)}>
-              <FaTrophy className={styles.icon} />
-              Admin torneo
-            </Link>
-          )}
-          {user ? (
-            <Link to="/tournament-info" className={styles.cartasDropdownItem} onClick={() => setMitoxicosHovered(false)}>
-              <FaClipboardList className={styles.icon} />
-              Info Torneo
-            </Link>
-          ) : (
-            <button className={`${styles.cartasDropdownItem} ${styles.cartasDropdownDisabled}`} disabled>
-              <FaClipboardList className={styles.icon} />
-              Info Torneo
-            </button>
-          )}
-          {user ? (
-            <Link to="/blog" className={styles.cartasDropdownItem} onClick={() => setMitoxicosHovered(false)}>
-              <FaBlog className={styles.icon} />
-              Blog
-            </Link>
-          ) : (
-            <button className={`${styles.cartasDropdownItem} ${styles.cartasDropdownDisabled}`} disabled>
-              <FaBlog className={styles.icon} />
-              Blog
-            </button>
-          )}
-        </div>
-      )}
-    </div>
-  );
+  const publicItems: NavItem[] = [
+    { to: '/', label: 'Inicio', icon: <FaHome />, match: (p) => p === '/' },
+    { to: '/banlist', label: 'Ban List', icon: <FaBan />, match: (p) => startsWithAny(p, ['/banlist']) },
+    { to: '/coleccion', label: 'Cartas', icon: <FaBook />, match: (p) => startsWithAny(p, ['/coleccion']) },
+    { to: '/deck-builder', label: 'Mazos', icon: <FaLayerGroup />, match: (p) => startsWithAny(p, ['/deck-builder']) },
+    { to: '/reworks', label: 'Reworks', icon: <FaExchangeAlt />, match: (p) => startsWithAny(p, ['/reworks']) },
+    { to: '/game-formats', label: 'Formatos', icon: <FaThLarge />, match: (p) => startsWithAny(p, ['/game-formats']) },
+    { to: '/carpeta', label: 'Carpeta', icon: <FaFolderOpen />, match: (p) => startsWithAny(p, ['/carpeta']), requiresUser: true },
+  ];
 
-  const accountMenuItems = (
+  const communityItems: NavItem[] = [
+    { to: '/mitoxicos', label: 'Comunidad', icon: <FaUsers />, match: (p) => startsWithAny(p, ['/mitoxicos']) },
+    {
+      to: '/torneo-premier', label: 'Torneo Premier', icon: <FaTrophy />, badge: monthYear || undefined,
+      match: (p) => startsWithAny(p, ['/torneo-premier', '/fixture', '/standings']),
+    },
+    { to: '/players', label: 'Jugadores', icon: <FaUserFriends />, match: (p) => startsWithAny(p, ['/players']) },
+    { to: '/tournament-history', label: 'Historial', icon: <FaHistory />, match: (p) => startsWithAny(p, ['/tournament-history']) },
+    { to: '/tournament-info', label: 'Info Torneo', icon: <FaInfoCircle />, match: (p) => startsWithAny(p, ['/tournament-info']) },
+    { to: '/blog', label: 'Blog', icon: <FaBlog />, match: (p) => startsWithAny(p, ['/blog']) },
+    ...(premierPlayerId === 1
+      ? [{ to: '/admin/torneo', label: 'Admin torneo', icon: <FaTools />, match: (p: string) => startsWithAny(p, ['/admin/torneo']) }]
+      : []),
+  ];
+
+  const desktopItems = (inCommunity && user ? communityItems : publicItems)
+    .filter((item) => !item.requiresUser && item.to !== '/admin/torneo');
+
+  const renderDesktopLink = (item: NavItem) => {
+    const active = item.match(pathname);
+    return (
+      <Link
+        key={item.to}
+        to={item.to}
+        className={`${styles.navLink} ${active ? styles.navLinkActive : ''}`}
+        aria-current={active ? 'page' : undefined}
+      >
+        {item.label}
+      </Link>
+    );
+  };
+
+  const renderTile = (item: NavItem) => {
+    const active = item.match(pathname);
+    return (
+      <li key={item.to}>
+        <Link
+          to={item.to}
+          className={`${styles.tile} ${active ? styles.tileActive : ''}`}
+          aria-current={active ? 'page' : undefined}
+        >
+          <span className={styles.tileIcon} aria-hidden="true">{item.icon}</span>
+          <span>{item.label}</span>
+        </Link>
+      </li>
+    );
+  };
+
+  const accountLinks = (
     <>
-      <Link to="/perfil" className={styles.accountMenuItem} onClick={closeAccountMenus}>
-        <FaUser className={styles.icon} />
-        Ver Perfil
-      </Link>
-      <Link to="/deck-builder" className={styles.accountMenuItem} onClick={closeAccountMenus}>
-        <FaHammer className={styles.icon} />
-        Ver mis Mazos
-      </Link>
-      <Link to="/carpeta" className={styles.accountMenuItem} onClick={closeAccountMenus}>
-        <FaBook className={styles.icon} />
-        Ver mi Colección
-      </Link>
-      {premierPlayerName ? (
-        <button type="button" className={styles.accountMenuItem} onClick={handleStatsClick}>
-          <FaChartPie className={styles.icon} />
-          Ver mis Estadísticas
-        </button>
-      ) : (
-        <button type="button" className={`${styles.accountMenuItem} ${styles.accountMenuItemDisabled}`} disabled>
-          <FaChartPie className={styles.icon} />
-          Ver mis Estadísticas
-        </button>
-      )}
-      <button type="button" className={styles.accountMenuItem} onClick={handleSignOutClick}>
-        <FaSignOutAlt className={styles.icon} />
-        Cerrar Sesión
+      <Link to="/perfil" className={styles.menuItem} onClick={closeAll}>Mi perfil</Link>
+      <Link to="/deck-builder" className={styles.menuItem} onClick={closeAll}>Mis mazos</Link>
+      <Link to="/carpeta" className={styles.menuItem} onClick={closeAll}>Mi carpeta</Link>
+      <button
+        type="button"
+        className={styles.menuItem}
+        onClick={handleStatsClick}
+        disabled={!premierPlayerName}
+        title={premierPlayerName ? undefined : 'Tu cuenta no está vinculada a un jugador'}
+      >
+        Mis estadísticas
       </button>
     </>
   );
 
+  const avatar = (size: 'sm' | 'md') => (
+    <span className={`${styles.avatar} ${size === 'md' ? styles.avatarMd : ''}`} aria-hidden="true">{initial}</span>
+  );
+
   return (
     <header className={styles.header}>
-      <div className={styles.container}>
-        <div className={styles.logoGroup}>
-          <Link to="/" className={styles.logo}>
-            <img src={`${import.meta.env.BASE_URL}assets/images/mitoxicos_logo_color.webp`} alt="Mitóxicos" />
+      <div className={styles.bar}>
+        <div className={styles.brandSlot}>
+          <Link to={inCommunity && user ? '/mitoxicos' : '/'} className={styles.brand}>
+            <img
+              src={`${import.meta.env.BASE_URL}assets/images/mitoxicos_logo_color.webp`}
+              alt=""
+              width={48}
+              height={48}
+              className={styles.logo}
+            />
+            <span className={styles.wordmark}>Mitóxicos</span>
           </Link>
-          {mitoxicosNavItem}
         </div>
 
-        <nav className={styles.nav}>
-          <Link 
-            to="/" 
-            className={location.pathname === '/' ? styles.active : ''}
-          >
-            <FaHome className={styles.icon} />
-            Inicio
-          </Link>
-          <Link 
-            to="/banlist" 
-            className={location.pathname === '/banlist' ? styles.active : ''}
-          >
-            <FaBan className={styles.icon} />
-            Ban List
-          </Link>
-          <div
-            className={styles.cartasNavItem}
-            onMouseEnter={() => setCartasHovered(true)}
-            onMouseLeave={() => setCartasHovered(false)}
-          >
-            <Link 
-              to="/coleccion" 
-              className={
-                location.pathname === '/coleccion'
-                || location.pathname.startsWith('/coleccion/')
-                || location.pathname === '/carpeta'
-                || location.pathname.startsWith('/carpeta/')
-                || location.pathname === '/reworks'
-                  ? styles.active
-                  : ''
-              }
-            >
-              <FaBook className={styles.icon} />
-              Cartas
-              <FaChevronDown className={styles.chevron} />
-            </Link>
-            {cartasHovered && (
-              <div className={styles.cartasDropdown}>
-                <Link
-                  to="/coleccion"
-                  className={styles.cartasDropdownItem}
-                  onClick={() => setCartasHovered(false)}
-                >
-                  <FaBook className={styles.icon} />
-                  Cartas
-                </Link>
-                <Link
-                  to="/deck-builder"
-                  className={styles.cartasDropdownItem}
-                  onClick={() => setCartasHovered(false)}
-                >
-                  <FaHammer className={styles.icon} />
-                  Deck Builder
-                </Link>
-                <Link
-                  to="/reworks"
-                  className={styles.cartasDropdownItem}
-                  onClick={() => setCartasHovered(false)}
-                >
-                  <FaExchangeAlt className={styles.icon} />
-                  Reworks
-                </Link>
-                {user ? (
-                  <Link
-                    to="/carpeta"
-                    className={styles.cartasDropdownItem}
-                    onClick={() => setCartasHovered(false)}
-                  >
-                    <FaBook className={styles.icon} />
-                    Carpeta
-                  </Link>
-                ) : (
-                  <button className={`${styles.cartasDropdownItem} ${styles.cartasDropdownDisabled}`} disabled>
-                    <FaBook className={styles.icon} />
-                    Carpeta
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-          <Link 
-            to="/game-formats" 
-            className={location.pathname === '/game-formats' ? styles.active : ''}
-          >
-            <FaGamepad className={styles.icon} />
-            Formatos
-          </Link>
-
+        <nav aria-label="Principal" className={styles.nav}>
+          {desktopItems.map(renderDesktopLink)}
         </nav>
 
-        <button 
-          className={styles.hamburger}
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          ☰
-        </button>
-        
-        {user ? (
-          <button
-            type="button"
-            className={`${styles.loginButton} ${styles.loginButtonActive} ${accountDrawerOpen ? styles.loginButtonOpen : ''}`}
-            onClick={() => setAccountDrawerOpen(true)}
-            aria-label="Menú de cuenta"
-            aria-expanded={accountDrawerOpen}
-          >
-            <FaUser className={styles.icon} />
-            <FaChevronDown className={styles.accountChevron} />
-          </button>
-        ) : (
-          <button className={`${styles.loginButton} ${styles.loginButtonLoggedOut}`} onClick={() => setAuthModalOpen(true)}>
-            <FaSignInAlt className={styles.icon} />
-          </button>
-        )}
-      </div>
-
-      {user ? (
-        <div className={styles.desktopAuthArea} ref={accountMenuRef}>
-          <button
-            type="button"
-            className={`${styles.desktopLoginButton} ${styles.desktopLoginButtonActive} ${accountMenuOpen ? styles.desktopLoginButtonOpen : ''}`}
-            onClick={() => setAccountMenuOpen((open) => !open)}
-            aria-expanded={accountMenuOpen}
-            aria-haspopup="true"
-          >
-            <FaUser className={styles.icon} />
-            {username}
-            <FaChevronDown className={styles.accountChevron} />
-          </button>
-          {accountMenuOpen && (
-            <div className={styles.accountDropdown}>
-              {accountMenuItems}
-            </div>
+        <div className={styles.actions}>
+          {user && (
+            inCommunity ? (
+              <Link to="/" className={`${styles.pill} ${styles.desktopOnly}`}>
+                <FaArrowLeft aria-hidden="true" /> Cartas y juego
+              </Link>
+            ) : (
+              <div className={`${styles.dropdownWrap} ${styles.desktopOnly}`} ref={communityRef}>
+                <button
+                  type="button"
+                  className={`${styles.pill} ${styles.pillAccent}`}
+                  aria-expanded={communityOpen}
+                  aria-haspopup="true"
+                  onClick={() => { setCommunityOpen((open) => !open); setAccountOpen(false); }}
+                >
+                  Comunidad Mitóxicos <FaChevronDown aria-hidden="true" className={styles.chevron} />
+                </button>
+                {communityOpen && (
+                  <div className={styles.dropdown}>
+                    {communityItems.map((item) => (
+                      <Link key={item.to} to={item.to} className={styles.menuItem} onClick={closeAll}>
+                        <span className={styles.menuIcon} aria-hidden="true">{item.icon}</span>
+                        {item.label}
+                        {item.badge && <span className={styles.menuBadge}>{item.badge}</span>}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )
           )}
+
+          {user ? (
+            <>
+              <div className={`${styles.dropdownWrap} ${styles.desktopOnly}`} ref={accountRef}>
+                <button
+                  type="button"
+                  className={styles.accountChip}
+                  aria-expanded={accountOpen}
+                  aria-haspopup="true"
+                  aria-label={`Mi cuenta: ${username}`}
+                  onClick={() => { setAccountOpen((open) => !open); setCommunityOpen(false); }}
+                >
+                  {avatar('sm')}
+                  <span className={styles.accountName}>{username}</span>
+                </button>
+                {accountOpen && (
+                  <div className={`${styles.dropdown} ${styles.dropdownRight}`}>
+                    {accountLinks}
+                    <hr className={styles.menuDivider} />
+                    <button type="button" className={styles.menuItem} onClick={handleSignOutClick}>Cerrar sesión</button>
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                className={`${styles.iconButton} ${styles.mobileOnly} ${styles.avatarButton}`}
+                aria-label={`Mi cuenta: ${username}`}
+                aria-haspopup="dialog"
+                onClick={() => setMenuSheet('account')}
+              >
+                {avatar('md')}
+              </button>
+            </>
+          ) : authLoading ? (
+            <span className={styles.authPlaceholder} aria-hidden="true" />
+          ) : (
+            <button type="button" className={styles.loginButton} onClick={() => setAuthModalOpen(true)}>
+              Entrar
+            </button>
+          )}
+
+          <button
+            type="button"
+            className={`${styles.iconButton} ${styles.mobileOnly}`}
+            aria-label="Abrir menú"
+            aria-haspopup="dialog"
+            onClick={() => setMenuSheet('menu')}
+          >
+            <FaBars aria-hidden="true" />
+          </button>
         </div>
-      ) : (
-        <button className={`${styles.desktopLoginButton} ${styles.desktopLoginButtonLoggedOut}`} onClick={() => setAuthModalOpen(true)}>
-          <FaSignInAlt className={styles.icon} />
-          Iniciar Sesión
-        </button>
-      )}
-
-
-      {mobileMenuOpen && (
-        <div 
-          className={styles.overlay}
-          onClick={() => setMobileMenuOpen(false)}
-        />
-      )}
-      <div className={`${styles.mobileMenu} ${mobileMenuOpen ? styles.mobileMenuOpen : ''}`}>
-        <Link to="/" onClick={() => setMobileMenuOpen(false)}>
-          <FaHome className={styles.icon} />
-          Inicio
-        </Link>
-        <Link to="/banlist" onClick={() => setMobileMenuOpen(false)}>
-          <FaBan className={styles.icon} />
-          Ban List
-        </Link>
-        <Link to="/coleccion" onClick={() => setMobileMenuOpen(false)}>
-          <FaBook className={styles.icon} />
-          Cartas
-          <FaChevronDown className={styles.mobileGroupChevron} />
-        </Link>
-        <Link
-          to="/deck-builder"
-          className={styles.mobileSubItem}
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <FaHammer className={styles.icon} />
-          Deck Builder
-        </Link>
-        <Link
-          to="/reworks"
-          className={styles.mobileSubItem}
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <FaExchangeAlt className={styles.icon} />
-          Reworks
-        </Link>
-        {user ? (
-          <Link to="/carpeta" className={styles.mobileSubItem} onClick={() => setMobileMenuOpen(false)}>
-            <FaBook className={styles.icon} />
-            Carpeta
-          </Link>
-        ) : (
-          <button className={`${styles.mobileSubItem} ${styles.mobileSubItemDisabled}`} disabled>
-            <FaBook className={styles.icon} />
-            Carpeta
-          </button>
-        )}
-        {user ? (
-          <Link to="/mitoxicos" onClick={() => setMobileMenuOpen(false)}>
-            <FaUsers className={styles.icon} />
-            Mitoxicos
-            <FaChevronDown className={styles.mobileGroupChevron} />
-          </Link>
-        ) : (
-          <span className={styles.mobileNavDisabledItem} data-tooltip="Inicia Sesión para acceder">
-            <FaUsers className={styles.icon} />
-            Mitoxicos
-            <FaChevronDown className={styles.mobileGroupChevron} />
-          </span>
-        )}
-        {user ? (
-          <Link to="/mitoxicos" className={styles.mobileSubItem} onClick={() => setMobileMenuOpen(false)}>
-            <FaUsers className={styles.icon} />
-            Mitoxicos
-          </Link>
-        ) : (
-          <button className={`${styles.mobileSubItem} ${styles.mobileSubItemDisabled}`} disabled>
-            <FaUsers className={styles.icon} />
-            Mitoxicos
-          </button>
-        )}
-        {user ? (
-          <Link to="/torneo-premier" className={styles.mobileSubItem} onClick={() => setMobileMenuOpen(false)}>
-            <FaTrophy className={styles.icon} />
-            Torneo Premier
-            {monthYear && <span className={styles.mobileBadge}>{monthYear}</span>}
-          </Link>
-        ) : (
-          <button className={`${styles.mobileSubItem} ${styles.mobileSubItemDisabled}`} disabled>
-            <FaTrophy className={styles.icon} />
-            Torneo Premier
-          </button>
-        )}
-        {user ? (
-          <Link to="/players" className={styles.mobileSubItem} onClick={() => setMobileMenuOpen(false)}>
-            <FaUser className={styles.icon} />
-            Jugadores
-          </Link>
-        ) : (
-          <button className={`${styles.mobileSubItem} ${styles.mobileSubItemDisabled}`} disabled>
-            <FaUser className={styles.icon} />
-            Jugadores
-          </button>
-        )}
-        {user ? (
-          <Link to="/tournament-history" className={styles.mobileSubItem} onClick={() => setMobileMenuOpen(false)}>
-            <FaHistory className={styles.icon} />
-            Historial
-          </Link>
-        ) : (
-          <button className={`${styles.mobileSubItem} ${styles.mobileSubItemDisabled}`} disabled>
-            <FaHistory className={styles.icon} />
-            Historial
-          </button>
-        )}
-        {user && premierPlayerId === 1 && (
-          <Link to="/admin/torneo" className={styles.mobileSubItem} onClick={() => setMobileMenuOpen(false)}>
-            <FaTrophy className={styles.icon} />
-            Admin torneo
-          </Link>
-        )}
-        {user ? (
-          <Link to="/tournament-info" className={styles.mobileSubItem} onClick={() => setMobileMenuOpen(false)}>
-            <FaClipboardList className={styles.icon} />
-            Info Torneo
-          </Link>
-        ) : (
-          <button className={`${styles.mobileSubItem} ${styles.mobileSubItemDisabled}`} disabled>
-            <FaClipboardList className={styles.icon} />
-            Info Torneo
-          </button>
-        )}
-        {user ? (
-          <Link to="/blog" className={styles.mobileSubItem} onClick={() => setMobileMenuOpen(false)}>
-            <FaBlog className={styles.icon} />
-            Blog
-          </Link>
-        ) : (
-          <button className={`${styles.mobileSubItem} ${styles.mobileSubItemDisabled}`} disabled>
-            <FaBlog className={styles.icon} />
-            Blog
-          </button>
-        )}
-        <Link to="/game-formats" onClick={() => setMobileMenuOpen(false)}>
-          <FaGamepad className={styles.icon} />
-          Formatos
-        </Link>
-        <div className={styles.mobileMenuSpacer} />
-        {!user && (
-          <button className={`${styles.mobileLoginButton} ${styles.mobileLoginButtonLoggedOut}`} onClick={() => { setAuthModalOpen(true); setMobileMenuOpen(false); }}>
-            <FaSignInAlt className={styles.icon} />
-            Iniciar Sesión
-          </button>
-        )}
       </div>
 
-      {accountDrawerOpen && (
-        <div className={styles.overlay} onClick={() => setAccountDrawerOpen(false)} />
+      {menuSheet && createPortal(
+        <div className={styles.sheetLayer}>
+          <div className={styles.sheetBackdrop} onClick={() => setMenuSheet(null)} aria-hidden="true" />
+          <div
+            ref={sheetRef}
+            className={styles.sheet}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="menu-sheet-title"
+          >
+            <span className={styles.sheetHandle} aria-hidden="true" />
+            <div className={styles.sheetHeader}>
+              <h2 id="menu-sheet-title" className={styles.sheetTitle}>
+                {menuSheet === 'menu' ? 'Menú' : 'Mi cuenta'}
+              </h2>
+              <button type="button" className={styles.iconButtonPlain} aria-label="Cerrar" onClick={() => setMenuSheet(null)}>
+                <FaTimes aria-hidden="true" />
+              </button>
+            </div>
+
+            {menuSheet === 'menu' && (
+              <>
+                <section className={styles.sheetGroup} aria-labelledby="menu-group-cartas">
+                  <h3 id="menu-group-cartas" className={styles.sheetGroupTitle}>Cartas y juego</h3>
+                  <ul className={styles.tileGrid}>
+                    {/* La carpeta vive en la tarjeta de la cuenta («Mi carpeta») */}
+                    {publicItems.filter((item) => !item.requiresUser).map(renderTile)}
+                  </ul>
+                </section>
+                {user && (
+                  <section className={styles.sheetGroup} aria-labelledby="menu-group-comunidad">
+                    <h3 id="menu-group-comunidad" className={`${styles.sheetGroupTitle} ${styles.sheetGroupTitleAccent}`}>
+                      <Link to="/mitoxicos" className={styles.sheetGroupLink}>Comunidad Mitóxicos ›</Link>
+                    </h3>
+                    <ul className={styles.tileGrid}>
+                      {communityItems.filter((item) => item.to !== '/mitoxicos').map(renderTile)}
+                    </ul>
+                  </section>
+                )}
+              </>
+            )}
+
+            {user ? (
+              <section className={styles.accountCard} aria-label="Cuenta">
+                <div className={styles.accountCardHeader}>
+                  {avatar('md')}
+                  <span className={styles.accountCardName}>{username}</span>
+                  <button type="button" className={styles.signOutButton} onClick={handleSignOutClick}>Cerrar sesión</button>
+                </div>
+                <div className={styles.accountGrid}>{accountLinks}</div>
+              </section>
+            ) : (
+              <button
+                type="button"
+                className={styles.sheetLogin}
+                onClick={() => { setMenuSheet(null); setAuthModalOpen(true); }}
+              >
+                Entrar
+              </button>
+            )}
+          </div>
+        </div>,
+        document.body,
       )}
-      <div className={`${styles.accountDrawer} ${accountDrawerOpen ? styles.accountDrawerOpen : ''}`}>
-        <div className={styles.accountDrawerHeader}>
-          <FaUser className={styles.icon} />
-          <span>{username}</span>
-        </div>
-        {accountMenuItems}
-      </div>
 
-      {authModalOpen && <AuthModal onClose={() => setAuthModalOpen(false)} />}
+      {authModalOpen && createPortal(<AuthModal onClose={() => setAuthModalOpen(false)} />, document.body)}
 
-      {signOutConfirmOpen && (
+      {signOutConfirmOpen && createPortal(
         <div className={styles.signOutOverlay} onClick={() => setSignOutConfirmOpen(false)}>
-          <div className={styles.signOutModal} onClick={e => e.stopPropagation()}>
-            <p className={styles.signOutText}>¿Seguro que quieres cerrar sesión?</p>
+          <div
+            className={styles.signOutModal}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="sign-out-text"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <p id="sign-out-text" className={styles.signOutText}>¿Seguro que quieres cerrar sesión?</p>
             <div className={styles.signOutActions}>
-              <button className={styles.signOutCancel} onClick={() => setSignOutConfirmOpen(false)}>
+              <button type="button" className={styles.secondaryButton} onClick={() => setSignOutConfirmOpen(false)}>
                 Cancelar
               </button>
-              <button className={styles.signOutConfirm} onClick={() => { signOut(); setSignOutConfirmOpen(false); }}>
+              <button type="button" className={styles.primaryButton} onClick={() => { signOut(); setSignOutConfirmOpen(false); }}>
                 Cerrar sesión
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </header>
   );

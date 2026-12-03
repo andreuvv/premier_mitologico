@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { fixtureAPI, APIPlayer } from '../services/fixtureAPI';
 import { tournamentAPI } from '../services/tournamentAPI';
 import { loadProfileByPremierPlayerId } from '../hooks/useUserProfile';
-import { FaUser, FaHistory } from 'react-icons/fa';
+import { FaUser } from 'react-icons/fa';
 import styles from './PlayersPage.module.css';
 import PlayerHeader from './players/PlayerHeader';
 import PlayersSidebar from './players/PlayersSidebar';
@@ -119,27 +119,20 @@ const PlayersPage = () => {
 
   return (
     <div className={styles.page}>
-      <header className={styles.pageHeader}>
-        <p className={styles.kicker}>Comunidad</p>
-        <h1>Jugadores</h1>
-        <p className={styles.lede}>
-          Perfiles, récords y el historial de torneos de cada jugador.
-        </p>
-      </header>
-
       <div className={styles.layout}>
         <div className={styles.mobileHeader}>
           <button
             type="button"
-            className={styles.mobileMenuButton}
+            className={styles.playerSwitch}
             aria-expanded={sidebarOpen}
             aria-controls="players-sidebar"
+            aria-haspopup="dialog"
             onClick={() => setSidebarOpen((open) => !open)}
           >
-            <span className={styles.menuGlyph} aria-hidden="true" />
-            Menú
+            <span className={styles.playerSwitchLabel}>Jugador</span>
+            <span className={styles.playerSwitchName}>{selectedPlayer?.name ?? 'Elegir'}</span>
+            <span className={styles.playerSwitchAction}>Cambiar ▾</span>
           </button>
-          <h2 className={styles.mobileTitle}>{selectedPlayer?.name ?? 'Jugadores'}</h2>
         </div>
 
         {sidebarOpen && (
@@ -158,12 +151,6 @@ const PlayersPage = () => {
         />
 
         <main className={styles.content}>
-          <div className={styles.articleBar}>
-            <div>
-              <p className={styles.articleKicker}>{selectedPlayer ? 'Jugador' : 'Perfil'}</p>
-              <h2 className={styles.articleTitle}>{selectedPlayer?.name ?? 'Selecciona un jugador'}</h2>
-            </div>
-          </div>
         {selectedPlayer ? (
           <div className={styles.playerDetail}>
             <PlayerHeader
@@ -172,15 +159,8 @@ const PlayersPage = () => {
               profileUsername={profileUsername}
               summary={playerSummary}
               hasTournaments={playerTournamentData.length > 0}
+              tournaments={playerTournamentData}
             />
-
-            {playerTournamentData.length > 0 && (
-              <RaceStatsAccordion
-                data={playerTournamentData}
-                expanded={graphsExpanded}
-                onToggle={() => setGraphsExpanded(!graphsExpanded)}
-              />
-            )}
 
             {dataLoading ? (
               <div className={styles.loadingSpinner}>Cargando datos del jugador...</div>
@@ -188,10 +168,7 @@ const PlayersPage = () => {
               <p className={styles.noData}>Este jugador no ha participado en ningún torneo.</p>
             ) : (
               <>
-                <h2 style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem', fontSize: '1.25rem', color: 'var(--beige)' }}>
-                  <FaHistory style={{ color: 'var(--sage-green)' }} />
-                  Historial de Torneos
-                </h2>
+                <h2 className={styles.historyTitle}>Historial de torneos</h2>
                 <div className={styles.tournamentsList}>
                   {playerTournamentData.map(tournament => (
                     <PlayerTournamentCard
@@ -202,6 +179,11 @@ const PlayersPage = () => {
                     />
                   ))}
                 </div>
+                <RaceStatsAccordion
+                  data={playerTournamentData}
+                  expanded={graphsExpanded}
+                  onToggle={() => setGraphsExpanded(!graphsExpanded)}
+                />
               </>
             )}
           </div>

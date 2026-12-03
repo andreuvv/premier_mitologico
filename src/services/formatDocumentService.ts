@@ -8,6 +8,8 @@ export type FormatDocumentResult = {
   content: string;
   source: 'remote' | 'fallback';
   error: boolean;
+  /** When the remote document was last saved. */
+  updatedAt?: string | null;
 };
 
 export const formatDocumentSlug = (
@@ -33,7 +35,7 @@ export const getFormatDocument = async (
   try {
     const { data, error } = await supabase
       .from('format_documents')
-      .select('content')
+      .select('content, updated_at')
       .eq('slug', slug)
       .maybeSingle();
 
@@ -43,6 +45,7 @@ export const getFormatDocument = async (
 
     return {
       content: data.content ?? '',
+      updatedAt: data.updated_at ?? null,
       source: 'remote',
       error: false,
     };

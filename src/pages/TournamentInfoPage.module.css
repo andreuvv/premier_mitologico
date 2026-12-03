@@ -4,7 +4,7 @@
   background-color: var(--near-black);
   border-radius: 12px;
   padding: 1rem 1rem 0.9rem;
-  border: 1px solid rgba(75, 139, 163, 0.45);
+  border: 1px solid rgba(143, 198, 222, 0.45);
 }
 
 .copyData {
@@ -28,11 +28,11 @@
   top: 0.65rem;
   right: 0.65rem;
   padding: 0.45rem 0.9rem;
-  background-color: var(--petrol-blue);
+  background-color: var(--cx-surface-3);
   color: var(--beige);
   border: none;
   border-radius: 999px;
-  font-family: 'Roboto', sans-serif;
+  font-family: var(--cx-font-body);
   font-weight: 700;
   font-size: 0.85rem;
   cursor: pointer;

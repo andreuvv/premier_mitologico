@@ -130,7 +130,7 @@
 
 .progressFill {
   height: 100%;
-  background: linear-gradient(90deg, var(--sage-green, #7fb07f), var(--petrol-blue, #2a5f7f));
+  background: var(--cx-accent);
   transition: width 0.3s ease;
 }
 
@@ -173,7 +173,7 @@
 }
 
 .standingsTable thead {
-  background: linear-gradient(135deg, var(--petrol-blue, #2a5f7f) 0%, var(--sage-green, #7fb07f) 100%);
+  background: var(--cx-surface-2);
   color: var(--beige, #f5f5dc);
 }
 
@@ -196,7 +196,7 @@
 }
 
 .standingsTable tbody tr:hover {
-  background-color: #3a3a3a;
+  background-color: var(--cx-surface-2);
 }
 
 .standingsTable tbody tr:last-child {

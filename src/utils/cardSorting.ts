@@ -87,6 +87,8 @@ export function toSimpleCard(card: CollectionCard): SimpleCard {
     artist: card.artist,
     productName: card.product?.productName ?? card.edition?.name,
     categorySortOrder: card.cardCategory?.sortOrder ?? card.product?.sortOrder,
+    race: card.race,
+    frequency: card.frequency,
   };
 }
 
@@ -98,6 +100,7 @@ export function hasActiveCatalogFilters(params: FilterParams): boolean {
     params.type ||
     params.race ||
     params.freq ||
+    params.cost ||
     (params.oro && params.oro !== 'all'),
   );
 }

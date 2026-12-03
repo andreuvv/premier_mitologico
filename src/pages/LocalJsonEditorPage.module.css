@@ -73,14 +73,14 @@
 }
 
 .formatBtn:hover {
-  background: rgba(75, 139, 163, 0.35);
+  background: rgba(143, 198, 222, 0.35);
 }
 
 .formatBtnActive {
-  background: var(--petrol-blue);
+  background: var(--cx-surface-3);
   color: var(--beige);
   box-shadow:
-    0 3px 10px rgba(75, 139, 163, 0.35),
+    0 3px 10px rgba(143, 198, 222, 0.35),
     0 2px 6px rgba(0, 0, 0, 0.22);
 }
 
@@ -95,7 +95,7 @@
 
 .search:focus {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(75, 139, 163, 0.55);
+  box-shadow: 0 0 0 2px rgba(143, 198, 222, 0.55);
 }
 
 .toggleLabel {
@@ -204,8 +204,8 @@
 
 .flagNewest {
   color: #b7d3ab;
-  border-color: rgba(126, 164, 112, 0.55);
-  background: rgba(126, 164, 112, 0.15);
+  border-color: rgba(214, 156, 65, 0.55);
+  background: rgba(214, 156, 65, 0.15);
 }
 
 .flagRework {
@@ -222,8 +222,8 @@
 }
 
 .info {
-  background: rgba(75, 139, 163, 0.15);
-  border: 1px solid rgba(75, 139, 163, 0.45);
+  background: rgba(143, 198, 222, 0.15);
+  border: 1px solid rgba(143, 198, 222, 0.45);
 }
 
 .error {
@@ -303,7 +303,7 @@
 .fields input:focus,
 .fields select:focus {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(75, 139, 163, 0.55);
+  box-shadow: 0 0 0 2px rgba(143, 198, 222, 0.55);
 }
 
 .flagActions {

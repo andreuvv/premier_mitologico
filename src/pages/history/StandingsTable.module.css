@@ -1,0 +1,279 @@
+/* Tabla final de un torneo archivado — artboard «Historial» */
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel {
+  padding: 20px 16px 8px;
+  border-radius: 18px;
+  background: var(--cx-surface);
+  border: 1px solid var(--cx-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chip {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--cx-surface-2);
+  color: var(--cx-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.note {
+  margin: 0;
+  color: var(--cx-muted-2);
+  font-size: 13px;
+}
+
+.star {
+  width: 12px;
+  height: 12px;
+  color: var(--cx-accent);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  padding: 10px 8px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cx-muted-2);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 10px 8px;
+  border-top: 1px solid #2a2622;
+  color: var(--cx-text);
+  white-space: nowrap;
+}
+
+.table .num {
+  text-align: right;
+}
+
+.firstRow td {
+  background: rgba(214, 156, 65, 0.06);
+}
+
+.posCell {
+  width: 44px;
+}
+
+.rank {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  color: var(--cx-muted);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.rank1 {
+  background: var(--cx-accent);
+  color: var(--cx-bg);
+}
+
+.rank2 {
+  background: #d9d2c8;
+  color: var(--cx-bg);
+}
+
+.rank3 {
+  background: #c47c4e;
+  color: var(--cx-bg);
+}
+
+.posCell .star {
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--cx-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.player:hover span:not([aria-hidden]) {
+  color: var(--cx-accent-text);
+}
+
+.race {
+  font-weight: 500;
+}
+
+.table td.tonePb {
+  color: var(--cx-pb);
+}
+
+.table td.toneFx {
+  color: var(--cx-fx);
+}
+
+.soft {
+  color: var(--cx-muted);
+}
+
+.points {
+  font-family: var(--cx-font-body);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.firstRow .points {
+  color: var(--cx-accent-text);
+}
+
+.howTo {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--cx-surface-1);
+  border: 1px solid var(--cx-border);
+  color: var(--cx-muted);
+  font-size: 13px;
+}
+
+.howTo summary {
+  min-height: 24px;
+  cursor: pointer;
+  color: var(--cx-accent-text);
+  font-weight: 600;
+}
+
+.howTo ul {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.5;
+}
+
+.howTo b {
+  color: var(--cx-text);
+}
+
+/* Tablet y celular: una tarjeta por jugador, sin scroll lateral */
+@media (max-width: 1100px) {
+  .panel {
+    padding: 16px 12px 12px;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: 10px 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--cx-surface-1);
+    border: 1px solid var(--cx-border);
+  }
+
+  .firstRow td {
+    background: transparent;
+  }
+
+  .table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .posCell {
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+  }
+
+  .playerCell {
+    grid-column: 1 / 4;
+    grid-row: 1;
+    min-width: 0;
+    padding-left: 38px !important;
+  }
+
+  .player span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .points {
+    grid-column: 4;
+    grid-row: 1;
+    font-size: 18px;
+  }
+
+  .points::after {
+    content: ' pts';
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--cx-muted-2);
+  }
+
+  .table td[data-label]:not(.points) {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+    font-size: 13px;
+  }
+
+  .table td[data-label]:not(.points)::before {
+    content: attr(data-label);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cx-muted-2);
+  }
+
+}
+
+@media (max-width: 1100px) {
+  .table td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .table td[data-label]:not(.points)::before {
+    line-height: 1.25;
+  }
+}

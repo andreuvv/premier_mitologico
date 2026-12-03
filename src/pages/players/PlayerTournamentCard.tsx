@@ -1,6 +1,6 @@
 import { FaChevronDown } from 'react-icons/fa';
 import styles from '../PlayersPage.module.css';
-import { getFormatBadges, getRaceRows, type PlayerTournamentData } from './playerStats';
+import { getRaceRows, type PlayerTournamentData } from './playerStats';
 
 interface PlayerTournamentCardProps {
   tournament: PlayerTournamentData;
@@ -8,78 +8,70 @@ interface PlayerTournamentCardProps {
   onToggle: () => void;
 }
 
-/** One tournament of the player's history: header with position, details when expanded. */
+const shortMonth = (month: string) => {
+  const clean = month.trim();
+  return clean ? clean.charAt(0).toUpperCase() + clean.slice(1, 3).toLowerCase() : '';
+};
+
+const formatChips = (format?: string | null): Array<'PB' | 'FX'> => {
+  if (format === 'PB') return ['PB'];
+  if (format === 'FX' || format === 'BF') return ['FX'];
+  return ['PB', 'FX'];
+};
+
+/** One tournament of the player's history: position, races, record and points; details when expanded. */
 export default function PlayerTournamentCard({ tournament, expanded, onToggle }: PlayerTournamentCardProps) {
-  const pos = tournament.standing?.final_position;
-  const podiumClass = pos === 1 ? styles.cardGold : pos === 2 ? styles.cardSilver : pos === 3 ? styles.cardBronze : '';
+  const standing = tournament.standing;
+  const pos = standing?.final_position;
+  const races = Array.from(new Set(
+    [tournament.races?.race_libre ?? tournament.races?.race_pb, tournament.races?.race_edition_vcr ?? tournament.races?.race_bf]
+      .filter((race): race is string => Boolean(race)),
+  ));
+  const meta = [`${shortMonth(tournament.month)} ${tournament.year}`, ...races].join(' · ');
+  const posClass = pos === 1 ? styles.histPosGold : pos === 2 ? styles.histPosSilver : pos === 3 ? styles.histPosBronze : '';
 
   return (
-    <div className={`${styles.tournamentCard} ${podiumClass}`}>
-      <button
-        className={styles.accordionHeader}
-        onClick={onToggle}
-      >
-        <div className={styles.headerContent}>
-          <h3>{tournament.tournamentName}</h3>
-          <div className={styles.headerMeta}>
-            <span className={styles.tournamentDate}>
-              {tournament.month} {tournament.year}
+    <div className={styles.histCard}>
+      <button type="button" className={styles.histRow} onClick={onToggle} aria-expanded={expanded}>
+        <span
+          className={`${styles.histPos} ${posClass}`}
+          aria-label={pos ? `Puesto ${pos}${tournament.playerCount ? ` de ${tournament.playerCount}` : ''}` : 'Sin puesto'}
+        >
+          {pos ? `${pos}º` : '–'}
+          {pos && tournament.playerCount ? <small className={styles.histOf}>de {tournament.playerCount}</small> : null}
+        </span>
+        <span className={styles.histText}>
+          <span className={styles.histName}>{tournament.tournamentName}</span>
+          <span className={styles.histMeta}>{meta}</span>
+        </span>
+        <span className={styles.histChips}>
+          {formatChips(tournament.format).map((chip) => (
+            <span key={chip} className={chip === 'PB' ? styles.histChipPb : styles.histChipFx}>{chip}</span>
+          ))}
+        </span>
+        {standing && (
+          <>
+            <span className={styles.histRecord} title="Ganadas - empatadas - perdidas">
+              {standing.wins}-{standing.ties}-{standing.losses}
             </span>
-            <div className={styles.formatBadges}>
-              {getFormatBadges(tournament).map((badge, i) => (
-                <span key={i} className={`${styles.formatBadge} ${badge.type === 'pb' ? styles.formatBadgePB : styles.formatBadgeFX}`}>{badge.label}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className={styles.headerRight}>
-          {pos && (
-            <span className={`${styles.positionBadge} ${pos === 1 ? styles.posGold : pos === 2 ? styles.posSilver : pos === 3 ? styles.posBronze : ''}`}>
-              {pos}°
-            </span>
-          )}
-          <FaChevronDown
-            className={`${styles.chevron} ${expanded ? styles.expanded : ''}`}
-          />
-        </div>
+            <span className={styles.histPoints}>{standing.points} pts</span>
+          </>
+        )}
+        <FaChevronDown className={`${styles.histChevron} ${expanded ? styles.histChevronOpen : ''}`} aria-hidden="true" />
       </button>
 
       {expanded && (
-        <div className={styles.tournamentInfo}>
-          {tournament.standing && (
-            <div className={styles.standingInfo}>
-              <div className={styles.infoRow}>
-                <span className={styles.label}>Posición:</span>
-                <span className={styles.value}>{tournament.standing.final_position}°</span>
-              </div>
-              <div className={styles.infoRow}>
-                <span className={styles.label}>Récord (Rondas):</span>
-                <span className={styles.value}>
-                  {tournament.standing.wins}G - {tournament.standing.ties}E - {tournament.standing.losses}P
-                </span>
-              </div>
-              <div className={styles.infoRow}>
-                <span className={styles.label}>Puntos:</span>
-                <span className={styles.value}>{tournament.standing.points}</span>
-              </div>
-              <div className={styles.infoRow}>
-                <span className={styles.label}>Partidas Individuales Ganadas:</span>
-                <span className={styles.value}>{tournament.standing.total_points_scored}</span>
-              </div>
-            </div>
+        <dl className={styles.histDetails}>
+          {standing && (
+            <>
+              <div><dt>Récord (rondas)</dt><dd>{standing.wins}G · {standing.ties}E · {standing.losses}P</dd></div>
+              <div><dt>Partidas ganadas</dt><dd>{standing.total_points_scored}</dd></div>
+            </>
           )}
-
-          {tournament.races && (
-            <div className={styles.racesInfo}>
-              {getRaceRows(tournament).map((row, i) => (
-                <div key={i} className={styles.infoRow}>
-                  <span className={styles.label}>{row.label}:</span>
-                  <span className={styles.value}>{row.value}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+          {tournament.races && getRaceRows(tournament).map((row) => (
+            <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>
+          ))}
+        </dl>
       )}
     </div>
   );

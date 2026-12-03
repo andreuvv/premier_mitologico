@@ -8,12 +8,14 @@
 .main {
   flex: 1;
   width: 100%;
-  padding: 1rem;
+  max-width: 1304px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
 }
 
 @media (max-width: 800px) {
   .main {
-    padding: 1rem;
+    padding: 16px 16px 32px;
   }
 }
 

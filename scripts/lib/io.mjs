@@ -53,7 +53,11 @@ export async function ensureDir(dir) {
 
 // Minimal .env loader (KEY=VALUE per line). Does not overwrite existing env vars.
 export async function loadEnv() {
-  const file = path.join(SCRIPTS_DIR, '.env');
+  await loadEnvFile(path.join(SCRIPTS_DIR, '.env'));
+}
+
+// Same, for any .env file (e.g. the app's own .env with VITE_SUPABASE_URL).
+export async function loadEnvFile(file) {
   if (!(await exists(file))) return;
   const raw = await readFile(file, 'utf8');
   for (const line of raw.split(/\r?\n/)) {

@@ -1,312 +1,565 @@
+/* Filtros de cartas: barra lateral en escritorio, panel desde abajo en celular.
+   Con la variante «bar» (perfil) se muestran en una fila sobre las cartas. */
+
 .panel {
-  width: 100%;
-  background: var(--dark-brown);
-  border: none;
-  border-radius: 10px;
-  padding: 0.75rem 1rem;
+  flex: 1 1 260px;
+  max-width: 300px;
+  min-width: 0;
+  align-self: flex-start;
+  position: sticky;
+  top: calc(var(--header-height) + 16px);
+  max-height: calc(100vh - var(--header-height) - 32px);
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--cx-surface-1);
+  border: 1px solid var(--cx-border);
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  position: sticky;
-  top: 70px;
-  z-index: 99;
-  align-self: flex-start;
-  box-shadow:
-    0 4px 14px rgba(0, 0, 0, 0.32),
-    0 2px 6px rgba(0, 0, 0, 0.22);
-  transition: border-radius 0.2s ease, box-shadow 0.2s ease;
+  gap: 18px;
+  scrollbar-width: thin;
 }
 
 .panelStuck {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  border-radius: 0;
-  padding-left: 1rem;
-  padding-right: 1rem;
-  box-shadow:
-    0 6px 18px rgba(0, 0, 0, 0.38),
-    0 2px 8px rgba(0, 0, 0, 0.24);
+  /* sin efecto: la barra lateral ya acompaña el scroll */
 }
 
 .panelHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
 }
 
 .panelTitle {
-  font-size: 0.82rem;
+  font-family: var(--cx-font-title);
+  font-size: 22px;
   font-weight: 700;
-  color: var(--beige);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: var(--cx-text);
 }
 
 .panelActions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 6px;
 }
 
-.chevronButton {
-  background: none;
-  border: none;
-  color: var(--beige);
+.clearButton {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cx-accent-text);
+  font: 600 13px var(--cx-font-body);
   cursor: pointer;
-  line-height: 1;
-  padding: 0.15rem;
-  opacity: 0.85;
-  transition: transform 0.25s ease, opacity 0.2s, color 0.2s;
-  transform: rotate(0deg);
-  display: flex;
+}
+
+.clearButton:hover {
+  background: var(--cx-accent-bg);
+}
+
+.closeButton,
+.chevronButton {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cx-muted);
+  font-size: 16px;
+  cursor: pointer;
   align-items: center;
   justify-content: center;
 }
 
 .chevronIcon {
-  width: 1.15rem;
-  height: 1.15rem;
+  transition: transform 0.2s ease;
 }
 
-.chevronButton:hover {
-  opacity: 1;
-  color: var(--ocher);
-}
-
-.chevronCollapsed {
+.chevronCollapsed .chevronIcon {
   transform: rotate(180deg);
 }
 
-/* Accordion body — horizontal bar of filter controls */
 .panelBody {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.7rem 1rem;
-  overflow: hidden;
-  max-height: 1000px;
-  transition: max-height 0.3s ease, opacity 0.25s ease;
-  opacity: 1;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .panelBodyCollapsed {
-  max-height: 0;
-  opacity: 0;
-  padding: 0;
+  /* el panel lateral siempre está abierto */
 }
 
-.clearButton {
-  padding: 0.25rem 0.6rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  background: var(--brick-red);
-  color: var(--beige);
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.clearButton:hover {
-  filter: brightness(1.1);
-}
-
-.closeButton {
-  display: none;
-  background: none;
-  border: none;
-  color: var(--beige);
-  width: 28px;
-  height: 28px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.85rem;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.2s;
-}
-
-.closeButton:hover {
-  color: var(--brick-red);
-}
-
-/* Filter sections */
 .section {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  min-width: 150px;
+  gap: 8px;
+  min-width: 0;
 }
 
 .label {
-  font-size: 0.68rem;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--beige);
-  opacity: 0.75;
+  color: var(--cx-muted-2);
 }
 
-.labelDisabled {
-  opacity: 0.35;
-}
-
+.searchInput,
 .select {
-  padding: 0.35rem 0.5rem;
-  border: none;
-  border-radius: 6px;
-  background-color: var(--coal-grey);
-  color: var(--beige);
-  font-size: 0.8rem;
-  cursor: pointer;
   width: 100%;
-  transition: box-shadow 0.2s;
-}
-
-.select:focus {
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(75, 139, 163, 0.55);
-}
-
-.select:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.searchInput {
-  padding: 0.35rem 0.5rem;
-  background: var(--coal-grey);
-  border: none;
-  border-radius: 6px;
-  color: var(--beige);
-  font-size: 0.8rem;
-  width: 100%;
-  transition: box-shadow 0.2s;
-  box-sizing: border-box;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--cx-border-strong);
+  background: var(--cx-surface-2);
+  color: var(--cx-text);
+  font: 500 14px var(--cx-font-body);
 }
 
 .searchInput::placeholder {
-  color: rgba(241, 220, 174, 0.5);
+  color: var(--cx-muted-2);
 }
 
-.searchInput:focus {
+.searchInput:focus,
+.select:focus {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(75, 139, 163, 0.55);
+  border-color: var(--cx-accent);
+}
+
+.editionRow,
+.raceFreqRow {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.raceFreqRowActive {
+  /* raza visible: mismo orden vertical */
+}
+
+.typeButtons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.typeButton {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--cx-border-strong);
+  background: transparent;
+  color: var(--cx-muted);
+  font: 600 13px var(--cx-font-body);
+  cursor: pointer;
+}
+
+.typeButton:hover {
+  color: var(--cx-text);
+}
+
+.typeButtonActive,
+.typeButtonActive:hover {
+  border-color: var(--cx-accent);
+  background: var(--cx-accent-bg);
+  color: var(--cx-accent-text);
+}
+
+.togglesRow {
+  gap: 4px;
 }
 
 .toggleRow {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 0.9rem;
-  color: var(--beige);
+  gap: 10px;
+  min-height: 40px;
+  color: var(--cx-text);
+  font-size: 14px;
   cursor: pointer;
-}
-
-.togglesRow {
-  flex-direction: row;
-  gap: 1rem;
-  flex-wrap: wrap;
-  align-self: center;
 }
 
 .toggleRow input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--petrol-blue);
+  width: 18px;
+  height: 18px;
+  accent-color: var(--cx-accent);
 }
 
-.raceFreqRow {
+.open {
+  /* estado abierto en celular, ver abajo */
+}
+
+/* Variante en fila (perfil) */
+
+.panelBar {
+  position: static;
+  max-width: none;
+  max-height: none;
+  flex-basis: auto;
+  width: 100%;
+  overflow: visible;
+}
+
+.panelBar .panelBody {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: end;
+  gap: 14px 16px;
+}
+
+.panelBar .editionRow,
+.panelBar .raceFreqRow {
   display: contents;
 }
 
-.editionRow {
-  display: contents;
+.panelBar .fieldType,
+.panelBar .togglesRow {
+  grid-column: 1 / -1;
 }
 
-.typeButtons {
-  display: flex;
+.panelBar .fieldSearch {
+  order: -1;
+}
+
+.panelBar .togglesRow {
+  flex-direction: row;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 4px 18px;
 }
 
-.typeButton {
-  padding: 0.3rem 0.6rem;
-  border: none;
-  border-radius: 5px;
-  background: var(--coal-grey);
-  color: var(--beige);
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s, color 0.2s;
-  text-align: center;
-  white-space: nowrap;
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.28),
-    0 1px 3px rgba(0, 0, 0, 0.18);
-}
+/* Celular: panel que sube desde abajo */
 
-.typeButton:hover {
-  background: rgba(75, 139, 163, 0.35);
-  box-shadow:
-    0 3px 8px rgba(0, 0, 0, 0.32),
-    0 1px 4px rgba(0, 0, 0, 0.2);
-}
-
-.typeButtonActive {
-  background: var(--petrol-blue);
-  color: var(--beige);
-  box-shadow:
-    0 3px 10px rgba(75, 139, 163, 0.35),
-    0 2px 6px rgba(0, 0, 0, 0.22);
-}
-
-@media (min-width: 1201px) {
-  .panelStuck {
-    padding-left: 2rem;
-    padding-right: 2rem;
-  }
-}
-
-@media (max-width: 1200px) {
-  .panelBody {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-    align-items: start;
-  }
-
-  .section {
-    min-width: 0;
-  }
-
-  .fieldSearch { order: 1; }
-  .fieldEdition { order: 2; }
-  .fieldProduct { order: 3; }
-  .fieldFreq { order: 4; }
-  .fieldRace,
-  .fieldOro { order: 5; }
-  .fieldType { order: 6; }
-  .togglesRow { order: 7; }
-
-  .closeButton {
+@media (max-width: 860px) {
+  .panel:not(.panelBar) {
     display: none;
   }
 
-  .typeButtons {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.4rem;
+  .panel.open:not(.panelBar) {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    z-index: 1100;
+    max-width: none;
+    max-height: calc(100dvh - 64px);
+    border-radius: 22px 22px 0 0;
+    background: #1f1c18;
+    border: 0;
+    border-top: 1px solid var(--cx-border-strong);
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5);
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
   }
 
-  .togglesRow {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem 0.6rem;
-    align-self: start;
-    flex-wrap: unset;
+  .panel.open .closeButton {
+    display: inline-flex;
+  }
+
+  .panelBar .chevronButton {
+    display: inline-flex;
+  }
+
+  .panelBar .panelBodyCollapsed {
+    display: none;
+  }
+
+  .panelBar .panelBody {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Coste en fichas, frecuencia en fichas y «Limpiar filtros» al final */
+.costButtons {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.costButton {
+  min-height: 40px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--cx-border-strong);
+  background: transparent;
+  color: var(--cx-muted);
+  font: 600 13px var(--cx-font-body);
+  cursor: pointer;
+}
+
+.costButton:hover {
+  color: var(--cx-text);
+}
+
+.clearAll {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid #4a4339;
+  background: transparent;
+  color: var(--cx-text);
+  font: 600 14px var(--cx-font-body);
+  cursor: pointer;
+}
+
+.clearAll:hover:not(:disabled) {
+  border-color: var(--cx-accent);
+  color: var(--cx-accent-text);
+}
+
+.clearAll:disabled {
+  color: var(--cx-faint);
+  cursor: default;
+}
+
+/* En la barra lateral de computador no hace falta el título «Filtros» */
+@media (min-width: 861px) {
+  .panel:not(.panelBar) .panelHeader {
+    display: none;
+  }
+}
+
+.panelBar .fieldFreq,
+.panelBar .fieldCost {
+  grid-column: span 2;
+}
+
+.panelBar .clearAll {
+  align-self: end;
+}
+
+@media (max-width: 860px) {
+  .panel.open:not(.panelBar) .clearAll {
+    margin-top: 4px;
+  }
+}
+
+/* Variante en fila (perfil): compacta, como en la propuesta */
+.panelBar {
+  padding: 14px 16px;
+}
+
+.panelBar .panelHeader,
+.panelBar .fieldRace,
+.panelBar .fieldCost,
+.panelBar .clearAll {
+  display: none;
+}
+
+.panelBar .panelBody,
+.panelBar .panelBodyCollapsed {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 14px;
+  max-height: none;
+  overflow: visible;
+}
+
+.panelBar .fieldSearch {
+  flex: 1 1 100%;
+}
+
+.panelBar .fieldEdition,
+.panelBar .fieldProduct,
+.panelBar .fieldFreq {
+  flex: 0 1 200px;
+}
+
+.panelBar .fieldType {
+  flex: 1 1 auto;
+}
+
+.panelBar .label {
+  font-size: 11px;
+}
+
+.panelBar .fieldEdition { order: 1; }
+.panelBar .fieldProduct { order: 2; }
+.panelBar .fieldFreq { order: 3; }
+.panelBar .fieldOro { order: 4; }
+.panelBar .fieldType { order: 5; }
+
+/* Perfil: formato + búsqueda en una fila; selects con la etiqueta dentro */
+.panelBar {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.leading {
+  order: -2;
+  flex: none;
+}
+
+.panelBar .fieldSearch {
+  order: -1;
+  flex: 1 1 260px;
+}
+
+.panelBar .fieldSearch > .label,
+.panelBar .fieldType > .label {
+  display: none;
+}
+
+.barSearchRow {
+  display: flex;
+  gap: 8px;
+}
+
+.barSearch {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--cx-border-strong);
+  background: var(--cx-surface-1);
+  color: var(--cx-muted-2);
+}
+
+.barSearch:focus-within {
+  border-color: var(--cx-accent);
+}
+
+.barSearch input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cx-text);
+  font: 400 15px var(--cx-font-body);
+  outline: none;
+}
+
+.barToggle {
+  display: none;
+}
+
+.panelBar .fieldEdition,
+.panelBar .fieldProduct,
+.panelBar .fieldFreq,
+.panelBar .fieldOro {
+  flex: 0 1 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--cx-border-strong);
+  background: var(--cx-surface-1);
+  box-sizing: border-box;
+}
+
+.panelBar .fieldEdition > .label,
+.panelBar .fieldProduct > .label,
+.panelBar .fieldFreq > .label,
+.panelBar .fieldOro > .label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--cx-muted-2);
+}
+
+.panelBar .fieldEdition .select,
+.panelBar .fieldProduct .select,
+.panelBar .fieldFreq .select,
+.panelBar .fieldOro .select {
+  field-sizing: content;
+  min-height: 0;
+  max-width: 200px;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--cx-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.panelBar .fieldType {
+  flex: 0 1 auto;
+}
+
+.panelBar .fieldType .typeButton {
+  border-radius: 999px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+@media (max-width: 700px) {
+  .leading {
+    flex: 1 1 100%;
+  }
+
+  .panelBar .fieldSearch {
+    flex: 1 1 100%;
+  }
+
+  .barToggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--cx-border-strong);
+    background: var(--cx-surface-1);
+    color: var(--cx-text);
+    font: 600 14px var(--cx-font-body);
+    cursor: pointer;
+  }
+
+  .barToggleOn {
+    border-color: var(--cx-accent);
+    color: var(--cx-accent-text);
+  }
+
+  .barCount {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--cx-accent);
+    color: var(--cx-bg);
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .panelBar .panelBody:not(.barOpen) .fieldEdition,
+  .panelBar .panelBody:not(.barOpen) .fieldProduct,
+  .panelBar .panelBody:not(.barOpen) .fieldFreq,
+  .panelBar .panelBody:not(.barOpen) .fieldOro,
+  .panelBar .panelBody:not(.barOpen) .fieldType,
+  .panelBar .panelBody:not(.barOpen) .togglesRow {
+    display: none;
+  }
+
+  .panelBar .fieldEdition,
+  .panelBar .fieldProduct,
+  .panelBar .fieldFreq,
+  .panelBar .fieldOro {
+    flex: 1 1 100%;
+  }
+
+  .panelBar .fieldEdition .select,
+  .panelBar .fieldProduct .select,
+  .panelBar .fieldFreq .select,
+  .panelBar .fieldOro .select {
+    flex: 1;
+    max-width: none;
   }
 }

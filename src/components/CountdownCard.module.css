@@ -29,6 +29,7 @@
   height: 1px;
   background-color: var(--ocher);
   margin: 10px 0 12px 0;
+  color: var(--cx-bg);
 }
 
 .dateBox {

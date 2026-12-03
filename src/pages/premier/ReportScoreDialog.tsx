@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import type { APIFixtureResponse } from '../../services/fixtureAPI';
 import styles from '../PremierTournamentPage.module.css';
 import type { MatchReport } from './useMatchReport';
 
@@ -34,7 +35,7 @@ function ScorePicker({ name, value, onPick }: ScorePickerProps) {
 }
 
 /** Games won by each player (0–2). One dialog for the whole page, above the round timer. */
-export default function ReportScoreDialog({ report }: { report: MatchReport }) {
+export default function ReportScoreDialog({ report, fixtureData = null }: { report: MatchReport; fixtureData?: APIFixtureResponse | null }) {
   const { match, score1, score2, setScore1, setScore2, saving, error, close, save } = report;
 
   useEffect(() => {
@@ -49,8 +50,19 @@ export default function ReportScoreDialog({ report }: { report: MatchReport }) {
   if (!match) return null;
   const ready = score1 !== null && score2 !== null;
   const summary = ready
-    ? score1 === score2 ? 'Empate' : `Gana ${score1 > score2 ? match.player1_name : match.player2_name}`
+    ? score1 === score2
+      ? `Empate ${score1}–${score2} · 1 punto cada uno`
+      : `Gana ${score1 > score2 ? match.player1_name : match.player2_name} ${Math.max(score1, score2)}–${Math.min(score1, score2)} · 3 puntos`
     : 'Elige cuántas partidas ganó cada uno';
+  const roundTables = fixtureData?.rounds
+    .find((round) => round.number === match.round_number)
+    ?.matches.filter((m) => m.player2_id !== null) ?? [];
+  const tableIndex = roundTables.findIndex((m) => m.id === match.id);
+  const subtitle = [
+    tableIndex >= 0 ? `Mesa ${tableIndex + 1}` : null,
+    `Ronda ${match.round_number}`,
+    'mejor de 3',
+  ].filter(Boolean).join(' · ');
 
   // Rendered on <body>: a transformed ancestor would otherwise trap position: fixed.
   return createPortal(
@@ -65,7 +77,7 @@ export default function ReportScoreDialog({ report }: { report: MatchReport }) {
         <h2 id="report-title" className={styles.reportTitle}>
           {match.completed ? 'Corregir resultado' : 'Reportar resultado'}
         </h2>
-        <p className={styles.reportSubtitle}>Ronda {match.round_number}{match.subformat ? ` · ${match.subformat}` : ''}</p>
+        <p className={styles.reportSubtitle}>{subtitle}</p>
         <ScorePicker name={match.player1_name} value={score1} onPick={setScore1} />
         <ScorePicker name={match.player2_name} value={score2} onPick={setScore2} />
         <p className={ready ? styles.reportSummary : `${styles.reportSummary} ${styles.reportSummaryMuted}`} aria-live="polite">

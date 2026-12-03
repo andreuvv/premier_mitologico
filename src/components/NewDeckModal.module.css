@@ -26,7 +26,7 @@
   flex-direction: column;
   gap: 1.25rem;
   animation: slideUp 0.18s ease;
-  font-family: 'Roboto', sans-serif;
+  font-family: var(--cx-font-body);
 }
 
 @keyframes slideUp {
@@ -91,7 +91,7 @@
 }
 
 .nameInput:focus {
-  box-shadow: 0 0 0 2px rgba(75, 139, 163, 0.55);
+  box-shadow: 0 0 0 2px rgba(143, 198, 222, 0.55);
 }
 
 .nameInput::placeholder {
@@ -170,8 +170,8 @@
 
 .formatBtnActivePb {
   box-shadow:
-    0 0 0 2px var(--ocher),
-    0 4px 14px rgba(214, 156, 65, 0.35);
+    0 0 0 2px var(--cx-pb),
+    0 4px 14px rgba(143, 198, 222, 0.35);
 }
 
 .formatBtnActivePb .formatBtnImg,
@@ -180,13 +180,13 @@
 }
 
 .formatBtnActivePb .formatBtnName {
-  color: var(--ocher);
+  color: var(--cx-pb);
 }
 
 .formatBtnActiveFx {
   box-shadow:
-    0 0 0 2px var(--brick-red),
-    0 4px 14px rgba(201, 67, 56, 0.35);
+    0 0 0 2px var(--cx-fx),
+    0 4px 14px rgba(242, 172, 138, 0.35);
 }
 
 .formatBtnActiveFx .formatBtnImg,
@@ -226,12 +226,12 @@
 }
 
 .subformatBtnActive {
-  background: rgba(75, 139, 163, 0.16);
+  background: rgba(143, 198, 222, 0.16);
   box-shadow: 0 0 0 2px var(--petrol-blue);
 }
 
 .subformatBtn:hover {
-  background: rgba(75, 139, 163, 0.2);
+  background: rgba(143, 198, 222, 0.2);
   box-shadow:
     0 3px 8px rgba(0, 0, 0, 0.32),
     0 1px 4px rgba(0, 0, 0, 0.2);
@@ -283,7 +283,7 @@
 }
 
 .raceBtn:hover {
-  background: rgba(75, 139, 163, 0.28);
+  background: rgba(143, 198, 222, 0.28);
   box-shadow:
     0 3px 8px rgba(0, 0, 0, 0.32),
     0 1px 4px rgba(0, 0, 0, 0.2);

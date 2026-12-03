@@ -59,11 +59,11 @@
 }
 
 .deckLinkPb {
-  border-left-color: var(--ocher);
+  border-left-color: var(--cx-pb);
 }
 
 .deckLinkFx {
-  border-left-color: var(--brick-red);
+  border-left-color: var(--cx-fx);
 }
 
 .deckLink:hover {
@@ -71,13 +71,13 @@
 }
 
 .deckLinkPb:hover {
-  border-color: var(--ocher);
-  background: rgba(214, 156, 65, 0.12);
+  border-color: var(--cx-pb);
+  background: rgba(143, 198, 222, 0.12);
 }
 
 .deckLinkFx:hover {
-  border-color: var(--brick-red);
-  background: rgba(201, 67, 56, 0.12);
+  border-color: var(--cx-fx);
+  background: rgba(242, 172, 138, 0.12);
 }
 
 .deckPrivate {
@@ -88,11 +88,11 @@
 }
 
 .deckPrivatePb {
-  border-left-color: rgba(214, 156, 65, 0.35);
+  border-left-color: rgba(143, 198, 222, 0.35);
 }
 
 .deckPrivateFx {
-  border-left-color: rgba(201, 67, 56, 0.35);
+  border-left-color: rgba(242, 172, 138, 0.35);
 }
 
 .deckNameRow {
@@ -123,15 +123,15 @@
 }
 
 .deckFormatTagPb {
-  background: rgba(214, 156, 65, 0.18);
-  color: var(--ocher);
-  border: 1px solid rgba(214, 156, 65, 0.45);
+  background: rgba(143, 198, 222, 0.18);
+  color: var(--cx-pb);
+  border: 1px solid rgba(143, 198, 222, 0.45);
 }
 
 .deckFormatTagFx {
-  background: rgba(201, 67, 56, 0.18);
-  color: var(--brick-red);
-  border: 1px solid rgba(201, 67, 56, 0.45);
+  background: rgba(242, 172, 138, 0.18);
+  color: var(--cx-fx);
+  border: 1px solid rgba(242, 172, 138, 0.45);
 }
 
 .privateBadge {
@@ -169,7 +169,7 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, var(--ocher) 50%, var(--brick-red) 50%);
+  background: linear-gradient(90deg, var(--cx-pb) 50%, var(--cx-fx) 50%);
 }
 
 .avatarSection {
@@ -196,13 +196,13 @@
 }
 
 .avatarWrapperPb {
-  border-color: var(--ocher);
-  box-shadow: 0 4px 20px rgba(214, 156, 65, 0.25);
+  border-color: var(--cx-pb);
+  box-shadow: 0 4px 20px rgba(143, 198, 222, 0.25);
 }
 
 .avatarWrapperFx {
-  border-color: var(--brick-red);
-  box-shadow: 0 4px 20px rgba(201, 67, 56, 0.25);
+  border-color: var(--cx-fx);
+  box-shadow: 0 4px 20px rgba(242, 172, 138, 0.25);
 }
 
 .avatarImage {
@@ -220,7 +220,7 @@
 .avatarUploadBtn {
   font-size: 0.8rem;
   padding: 0.35rem 0.75rem;
-  background: var(--petrol-blue);
+  background: var(--cx-surface-3);
   color: var(--beige);
   border: none;
   border-radius: 4px;
@@ -347,15 +347,15 @@
 }
 
 .favoriteFormatBadgePb {
-  background: rgba(214, 156, 65, 0.15);
-  color: var(--ocher);
-  border: 1px solid rgba(214, 156, 65, 0.5);
+  background: rgba(143, 198, 222, 0.15);
+  color: var(--cx-pb);
+  border: 1px solid rgba(143, 198, 222, 0.5);
 }
 
 .favoriteFormatBadgeFx {
-  background: rgba(201, 67, 56, 0.15);
-  color: var(--brick-red);
-  border: 1px solid rgba(201, 67, 56, 0.5);
+  background: rgba(242, 172, 138, 0.15);
+  color: var(--cx-fx);
+  border: 1px solid rgba(242, 172, 138, 0.5);
 }
 
 .raceGrid {
@@ -372,13 +372,13 @@
 }
 
 .raceCardPb {
-  border-left-color: var(--ocher);
-  background: rgba(214, 156, 65, 0.06);
+  border-left-color: var(--cx-pb);
+  background: rgba(143, 198, 222, 0.06);
 }
 
 .raceCardFx {
-  border-left-color: var(--brick-red);
-  background: rgba(201, 67, 56, 0.06);
+  border-left-color: var(--cx-fx);
+  background: rgba(242, 172, 138, 0.06);
 }
 
 .raceCardLabel {
@@ -396,11 +396,11 @@
 }
 
 .raceCardValuePb {
-  color: var(--ocher);
+  color: var(--cx-pb);
 }
 
 .raceCardValueFx {
-  color: var(--brick-red);
+  color: var(--cx-fx);
 }
 
 .playerLinkBtn {
@@ -409,7 +409,7 @@
   gap: 0.5rem;
   margin-top: 0.75rem;
   padding: 0.55rem 1rem;
-  background: var(--petrol-blue);
+  background: var(--cx-surface-3);
   color: var(--beige);
   border: none;
   border-radius: 6px;
@@ -484,18 +484,18 @@
 
 .formatTabPbActive {
   opacity: 1;
-  color: var(--ocher);
-  border-color: var(--ocher);
-  background: rgba(214, 156, 65, 0.12);
-  box-shadow: 0 2px 12px rgba(214, 156, 65, 0.2);
+  color: var(--cx-pb);
+  border-color: var(--cx-pb);
+  background: rgba(143, 198, 222, 0.12);
+  box-shadow: 0 2px 12px rgba(143, 198, 222, 0.2);
 }
 
 .formatTabFxActive {
   opacity: 1;
-  color: var(--brick-red);
-  border-color: var(--brick-red);
-  background: rgba(201, 67, 56, 0.12);
-  box-shadow: 0 2px 12px rgba(201, 67, 56, 0.2);
+  color: var(--cx-fx);
+  border-color: var(--cx-fx);
+  background: rgba(242, 172, 138, 0.12);
+  box-shadow: 0 2px 12px rgba(242, 172, 138, 0.2);
 }
 
 .cardsArea {
@@ -507,11 +507,11 @@
 }
 
 .cardsAreaPb {
-  border-top: 3px solid var(--ocher);
+  border-top: 3px solid var(--cx-pb);
 }
 
 .cardsAreaFx {
-  border-top: 3px solid var(--brick-red);
+  border-top: 3px solid var(--cx-fx);
 }
 
 .content {
@@ -709,5 +709,333 @@
 
   .formatTab {
     max-width: none;
+  }
+}
+
+/* ── Rediseño «Codex nocturno» ─────────────────────────────────────────── */
+
+.container {
+  min-height: 0;
+  gap: 28px;
+  padding: 8px 0 0;
+  background: transparent;
+  align-items: flex-start;
+}
+
+.sidebar {
+  width: 270px;
+  top: calc(var(--header-height) + 16px);
+  max-height: calc(100vh - var(--header-height) - 32px);
+  border-radius: 16px;
+  background: var(--cx-surface-1);
+  border: 1px solid var(--cx-border);
+}
+
+.sidebarContent {
+  padding: 16px;
+}
+
+.sidebarTitle {
+  font-family: var(--cx-font-title);
+  font-size: 22px;
+  border-bottom: 0;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+}
+
+.deckItem {
+  margin-bottom: 4px;
+}
+
+.deckLink,
+.deckPrivate {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: transparent;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-left-width: 3px;
+}
+
+.deckLink:hover {
+  background: var(--cx-surface-2);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.profileHeader {
+  padding: 24px;
+  gap: 24px;
+  border-radius: 20px;
+  background: var(--cx-surface);
+  border: 1px solid var(--cx-border);
+  margin-bottom: 0;
+}
+
+.profileHeader::before {
+  display: none;
+}
+
+.username {
+  font-family: var(--cx-font-title);
+  font-size: 40px;
+  line-height: 1;
+}
+
+.raceGrid {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.raceCard {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border-left: 0;
+  border: 1px solid var(--cx-border);
+}
+
+.raceCardPb {
+  background: var(--cx-pb-bg);
+  border-color: var(--cx-pb-border);
+}
+
+.raceCardFx {
+  background: var(--cx-fx-bg);
+  border-color: var(--cx-fx-border);
+}
+
+.raceCardLabel {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 1;
+  letter-spacing: 0.06em;
+}
+
+.raceCardPb .raceCardLabel {
+  color: var(--cx-pb);
+}
+
+.raceCardFx .raceCardLabel {
+  color: var(--cx-fx);
+}
+
+.fieldSelect {
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--cx-border-strong);
+  background: var(--cx-surface-1);
+  color: var(--cx-text);
+}
+
+.playerLinkBtn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid #4a4339;
+  background: transparent;
+  color: var(--cx-text);
+}
+
+.playerLinkBtn:hover {
+  border-color: var(--cx-accent);
+  opacity: 1;
+}
+
+/* Colección / Favoritos / Deseados como selector */
+.sectionTabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 0;
+  border: 1px solid var(--cx-border);
+  border-radius: 12px;
+  background: var(--cx-surface-1);
+}
+
+.sectionTab {
+  min-height: 44px;
+  bottom: 0;
+  border: 0;
+  border-radius: 9px;
+  opacity: 1;
+  color: var(--cx-muted);
+}
+
+.sectionTabActive,
+.sectionTabActive:hover {
+  background: var(--cx-accent-bg);
+  color: var(--cx-accent-text);
+}
+
+.formatTabs {
+  margin-bottom: 0;
+}
+
+.formatTab {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--cx-border-strong);
+  background: transparent;
+  box-shadow: none;
+}
+
+.formatTabPbActive,
+.formatTabFxActive {
+  box-shadow: none;
+}
+
+.cardsArea {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.cardsAreaPb,
+.cardsAreaFx {
+  border-top: 0;
+}
+
+@media (max-width: 900px) {
+  .container {
+    padding-top: 0;
+  }
+
+  .username {
+    font-size: 30px;
+  }
+}
+
+/* Pestañas con cantidad y línea de resumen */
+.sectionCount {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.summaryLine {
+  margin: 0 0 12px;
+  color: var(--cx-muted-2);
+  font-size: 14px;
+}
+
+.summaryLine b {
+  color: var(--cx-text);
+}
+
+.mobileDecksToggle svg {
+  color: var(--cx-accent-text);
+}
+
+/* Pestañas: en celular «Mazos» es una más (cuadrícula 2×2) */
+.decksTab,
+.decksMobile {
+  display: none;
+}
+
+.summaryBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.summaryBar .summaryLine {
+  margin: 0;
+}
+
+.sortLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cx-muted-2);
+  font-size: 14px;
+}
+
+.sortLabel select {
+  field-sizing: content;
+  min-height: 36px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cx-text);
+  font: 700 14px var(--cx-font-body);
+  cursor: pointer;
+}
+
+.sortLabel select option {
+  background: var(--cx-surface);
+}
+
+.mobileDecksPanel {
+  display: none !important;
+}
+
+@media (max-width: 700px) {
+  .sectionTabs {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+
+  .sectionTabs .sectionTab {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--cx-border);
+    background: var(--cx-surface);
+    text-align: left;
+  }
+
+  .sectionTabs .sectionTabActive {
+    border-color: var(--cx-accent);
+    background: var(--cx-accent-bg);
+  }
+
+  .decksTab {
+    display: flex;
+  }
+
+  .decksMobile {
+    display: block;
+  }
+
+  .hideOnPhone {
+    display: none !important;
+  }
+
+  .sidebar {
+    display: none;
+  }
+}
+
+.leadingFix,
+.formatTabs .formatTab {
+  white-space: nowrap;
+}
+
+.formatTabs {
+  margin: 0 !important;
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 700px) {
+  .summaryBar .sortLabel {
+    display: none;
   }
 }

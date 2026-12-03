@@ -1,4 +1,6 @@
 import type { APIPlayer } from '../../services/fixtureAPI';
+import PlayerAvatar from '../../components/PlayerAvatar';
+import { usePlayerAvatars } from '../premier/usePlayerAvatars';
 import styles from '../PlayersPage.module.css';
 
 interface PlayersSidebarProps {
@@ -13,6 +15,7 @@ interface PlayersSidebarProps {
 }
 
 export default function PlayersSidebar({ players, selectedPlayerId, loading, error, open, isNarrow, onSelect, onClose }: PlayersSidebarProps) {
+  const avatars = usePlayerAvatars();
   return (
     <aside
       id="players-sidebar"
@@ -22,12 +25,13 @@ export default function PlayersSidebar({ players, selectedPlayerId, loading, err
     >
       <div className={styles.sidebarHeader}>
         <span className={styles.sidebarTitle}>Jugadores</span>
+        {!loading && players.length > 0 && <span className={styles.sidebarCount}>{players.length}</span>}
         <button
           type="button"
           className={styles.closeSidebar}
           onClick={onClose}
         >
-          Cerrar
+          ✕
         </button>
       </div>
 
@@ -47,8 +51,10 @@ export default function PlayersSidebar({ players, selectedPlayerId, loading, err
                   selectedPlayerId === player.id ? styles.active : ''
                 }`}
                 onClick={() => onSelect(player)}
+                aria-current={selectedPlayerId === player.id ? 'page' : undefined}
               >
-                {player.name}
+                <PlayerAvatar name={player.name} url={avatars.get(player.id)} size={30} highlight={selectedPlayerId === player.id} />
+                <span>{player.name}</span>
               </button>
             </li>
           ))}
